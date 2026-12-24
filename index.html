@@ -1287,6 +1287,7 @@ if(typeof module!=="undefined" && module.exports) module.exports=V7; else root.V
 (function(root){
 "use strict";
 const TFS=[{k:"15",lbl:"15 dk",iv:"15m",ms:9e5,w:.10},{k:"60",lbl:"1 sa",iv:"1h",ms:36e5,w:.15},{k:"240",lbl:"4 sa",iv:"4h",ms:144e5,w:.20},{k:"D",lbl:"Gün",iv:"1d",ms:864e5,w:.25},{k:"W",lbl:"Hafta",iv:"1w",ms:6048e5,w:.30}];
+const WEIGHT={bull:.8,hbull:.5,acc:.6,absorb:.5,upvol:.3,vbuy:.35,bear:-.8,hbear:-.5,dist:-.6,pump:-.6,dnvol:-.3,vsell:-.35,vmix:0};
 const P={ left:8, right:3, minGap:5, maxGap:60, fresh:12, win:20, volBase:20 };
 function fromBinance(rows, now){ now=now||Date.now(); return rows.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5],ct:+r[6],tb:+r[9]})).filter(b=>b.ct<now); }
 function obvSeries(B){ const o=[0]; for(let i=1;i<B.length;i++) o.push(o[i-1]+(B[i].c>B[i-1].c?B[i].v:B[i].c<B[i-1].c?-B[i].v:0)); return o; }
@@ -1337,8 +1338,8 @@ function analyze(B, tfKey){
   else if(mO<=-0.20 && Math.abs(mP)<=1.0) res.flags.push({k:"dist", s:Math.min(1,-mO/0.5), mO, mP, pc, W});
   else if(mP>=1.5 && mO<=0) res.flags.push({k:"pump", s:Math.min(1,.4+mP/6+(-mO)), mO, mP, pc, W});
   else if(mP<=-1.5 && mO>=0.10) res.flags.push({k:"absorb", s:Math.min(1,.4+mO), mO, mP, pc, W});
-  else if(mP>=1.5 && mO>=0.20) res.flags.push({k:"upvol", s:Math.min(1,mO/0.5), mO, mP, pc, W});
-  else if(mP<=-1.5 && mO<=-0.20) res.flags.push({k:"dnvol", s:Math.min(1,-mO/0.5), mO, mP, pc, W});
+  else if(mP>=2.5 && mO>=0.30) res.flags.push({k:"upvol", s:Math.min(1,mO/0.6), mO, mP, pc, W});
+  else if(mP<=-2.5 && mO<=-0.30) res.flags.push({k:"dnvol", s:Math.min(1,-mO/0.6), mO, mP, pc, W});
   // --- hacim patlaması ve alım payı (son kapanmış mum + son 3 mum) ---
   const base=median(V.slice(Math.max(0,N-1-P.volBase),N-1))||avgV;
   const r1=V[last]/base, r3=(V[last]+V[last-1]+V[last-2])/(3*base);
@@ -1349,7 +1350,7 @@ function analyze(B, tfKey){
   if(r1>=2.5 || r3>=2){ const r=Math.max(r1,r3), b=r1>=2.5?buy1:buy3, side=b==null ? (B[last].c>=B[last].o?1:-1) : b>=0.58?1:b<=0.42?-1:0;
     res.flags.push({k: side>0?"vbuy":side<0?"vsell":"vmix", s:Math.min(1,r/6), r, b}); }
   // --- zaman dilimi puanı ---
-  const W8={bull:.8,hbull:.5,acc:.6,absorb:.5,upvol:.3,vbuy:.35,bear:-.8,hbear:-.5,dist:-.6,pump:-.6,dnvol:-.3,vsell:-.35,vmix:0};
+  const W8=WEIGHT; const _unused={bull:.8,hbull:.5,acc:.6,absorb:.5,upvol:.3,vbuy:.35,bear:-.8,hbear:-.5,dist:-.6,pump:-.6,dnvol:-.3,vsell:-.35,vmix:0};
   let s=res.trend*.15; for(const fl of res.flags) s+=W8[fl.k]*fl.s;
   res.score=Math.max(-1,Math.min(1,s));
   res.close=B[last].c; res.t=B[last].ct;
@@ -1389,7 +1390,7 @@ const NAMES={bull:"Boğa uyumsuzluğu",hbull:"Gizli boğa",acc:"Birikme",absorb:
   bear:"Ayı uyumsuzluğu",hbear:"Gizli ayı",dist:"Dağıtım",pump:"Şişme",dnvol:"Hacimli düşüş",vsell:"Hacim patlaması (satış)",vmix:"Hacim patlaması"};
 const SHORT={bull:"Boğa uyms.",hbull:"Gizli boğa",acc:"Birikme",absorb:"Düşüşte alım",upvol:"Hacimli",vbuy:"Alım",bear:"Ayı uyms.",hbear:"Gizli ayı",dist:"Dağıtım",pump:"Şişme",dnvol:"Hacimli",vsell:"Satış",vmix:"Hacim"};
 const DIR={bull:1,hbull:1,acc:1,absorb:1,upvol:1,vbuy:1,bear:-1,hbear:-1,dist:-1,pump:-1,dnvol:-1,vsell:-1,vmix:0};
-const OBV={TFS,P,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
+const OBV={TFS,P,WEIGHT,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
 if(typeof module!=="undefined" && module.exports) module.exports=OBV; else root.OBV=OBV;
 })(typeof globalThis!=="undefined"?globalThis:this);
 </script>
@@ -3931,7 +3932,7 @@ function obExplain(f, r){
 function obWhy(d){ const parts=[]; for(const t of OBV.TFS){ const r=d.per[t.k]; if(!r) continue; const f=r.flags.filter(x=>OBV.DIR[x.k]!==0).sort((a,b)=>b.s-a.s)[0]; if(f) parts.push(`${t.lbl}: ${OBV.SHORT[f.k]}`); } return parts.slice(0,3).join(" · "); }
 function obCell(r,lbl){
   if(!r || !r.ok) return `<td class="oxc na" data-l="${lbl||""}">–</td>`;
-  const fl=r.flags.filter(f=>!["vmix"].includes(f.k)).sort((a,b)=>b.s-a.s).slice(0,2);
+  const imp=f=>Math.abs(OBV.WEIGHT[f.k]||0)*f.s, fl=r.flags.filter(f=>!["vmix"].includes(f.k)).sort((a,b)=>imp(b)-imp(a)).slice(0,2);
   const tr = r.trend>0?'<i class="oxtr up" title="OBV yükselişte">↑</i>':r.trend<0?'<i class="oxtr down" title="OBV düşüşte">↓</i>':'<i class="oxtr" title="OBV yatay">→</i>';
   const bad = fl.map(f=>{ const d=OBV.DIR[f.k]; const txt = f.k==="vbuy"||f.k==="vsell" ? `${nf1.format(f.r)}x ${f.k==="vbuy"?"alım":"satış"}` : `${OB_SYM[f.k]} ${OBV.SHORT[f.k]}`;
     return `<span class="oxb ${d>0?"up":d<0?"down":""}${f.s>=0.75?" str":""}">${txt}</span>`; }).join("");
