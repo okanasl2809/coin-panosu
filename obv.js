@@ -108,6 +108,93 @@ const NAMES={bull:"Boğa uyumsuzluğu",hbull:"Gizli boğa",acc:"Birikme",absorb:
   bear:"Ayı uyumsuzluğu",hbear:"Gizli ayı",dist:"Dağıtım",pump:"Şişme",dnvol:"Hacimli düşüş",vsell:"Hacim patlaması (satış)",vmix:"Hacim patlaması"};
 const SHORT={bull:"Boğa uyms.",hbull:"Gizli boğa",acc:"Birikme",absorb:"Düşüşte alım",upvol:"Hacimli",vbuy:"Alım",bear:"Ayı uyms.",hbear:"Gizli ayı",dist:"Dağıtım",pump:"Şişme",dnvol:"Hacimli",vsell:"Satış",vmix:"Hacim"};
 const DIR={bull:1,hbull:1,acc:1,absorb:1,upvol:1,vbuy:1,bear:-1,hbear:-1,dist:-1,pump:-1,dnvol:-1,vsell:-1,vmix:0};
-const OBV={TFS,P,WEIGHT,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
+
+/* ===== Kıvanç Özbilgiç göstergeleri: AlphaTrend (v5) ve SuperTrend (v4), Pine koduyla birebir ===== */
+function trSeries(B){ return B.map((b,i)=>i? Math.max(b.h-b.l, Math.abs(b.h-B[i-1].c), Math.abs(b.l-B[i-1].c)) : b.h-b.l); }
+function smaN(a,n){ const o=new Array(a.length).fill(null); let s=0; for(let i=0;i<a.length;i++){ s+=a[i]; if(i>=n) s-=a[i-n]; if(i>=n-1) o[i]=s/n; } return o; }
+function rmaN(a,n){ const o=new Array(a.length).fill(null); let p=null; for(let i=0;i<a.length;i++){ if(i<n-1) continue; if(p==null){ let s=0; for(let j=i-n+1;j<=i;j++) s+=a[j]; p=s/n; } else p=(p*(n-1)+a[i])/n; o[i]=p; } return o; }
+// SuperTrend: Periods=10, src=hl2, Multiplier=3, changeATR=true (atr = RMA)
+function superTrendK(B, per=10, mult=3, changeATR=true){
+  const N=B.length, tr=trSeries(B), A=changeATR?rmaN(tr,per):smaN(tr,per);
+  const up=new Array(N).fill(null), dn=new Array(N).fill(null), trend=new Array(N).fill(1);
+  for(let i=0;i<N;i++){
+    const src=(B[i].h+B[i].l)/2;
+    if(A[i]==null){ trend[i]= i? trend[i-1] : 1; continue; }
+    let u=src-mult*A[i], d=src+mult*A[i];
+    const u1 = up[i-1]!=null ? up[i-1] : u, d1 = dn[i-1]!=null ? dn[i-1] : d;
+    if(i>0 && B[i-1].c>u1) u=Math.max(u,u1);
+    if(i>0 && B[i-1].c<d1) d=Math.min(d,d1);
+    up[i]=u; dn[i]=d;
+    const t0 = i? trend[i-1] : 1;
+    trend[i] = t0===-1 && B[i].c>d1 ? 1 : t0===1 && B[i].c<u1 ? -1 : t0;
+  }
+  const buy=trend.map((t,i)=>i>0 && t===1 && trend[i-1]===-1), sell=trend.map((t,i)=>i>0 && t===-1 && trend[i-1]===1);
+  return {up, dn, trend, buy, sell, line: trend.map((t,i)=>t===1?up[i]:dn[i])};
+}
+// Pine ta.mfi(hlc3, n)
+function mfiN(B,n){
+  const N=B.length, src=B.map(b=>(b.h+b.l+b.c)/3), pos=new Array(N), neg=new Array(N), o=new Array(N).fill(null);
+  for(let i=0;i<N;i++){ const ch = i? src[i]-src[i-1] : null; pos[i]=B[i].v*((ch!=null && ch<=0) ? 0 : src[i]); neg[i]=B[i].v*((ch!=null && ch>=0) ? 0 : src[i]); }
+  let sp=0, sn=0; for(let i=0;i<N;i++){ sp+=pos[i]; sn+=neg[i]; if(i>=n){ sp-=pos[i-n]; sn-=neg[i-n]; }
+    if(i>=n-1){ o[i] = sn===0 ? (sp===0 ? null : 100) : 100-100/(1+sp/sn); } }
+  return o;
+}
+// AlphaTrend: coeff=1, AP=14, MFI (hacim verisi var)
+function alphaTrend(B, coeff=1, AP=14){
+  const N=B.length, A=smaN(trSeries(B),AP), M=mfiN(B,AP), at=new Array(N).fill(null);
+  for(let i=0;i<N;i++){
+    const prev = i && at[i-1]!=null ? at[i-1] : 0;
+    if(A[i]==null){ at[i]=null; continue; }
+    const upT=B[i].l-A[i]*coeff, downT=B[i].h+A[i]*coeff;
+    at[i] = (M[i]!=null && M[i]>=50) ? (upT<prev ? prev : upT) : (downT>prev ? prev : downT);
+  }
+  const g=i=>at[i]; const bRaw=new Array(N).fill(false), sRaw=new Array(N).fill(false);
+  for(let i=3;i<N;i++){ if(g(i)==null||g(i-2)==null||g(i-1)==null||g(i-3)==null) continue;
+    bRaw[i] = g(i)>g(i-2) && g(i-1)<=g(i-3); sRaw[i] = g(i)<g(i-2) && g(i-1)>=g(i-3); }
+  // Pine: BUY = buySignalk and O1 > K2  (son SELL, önceki BUY'dan en az 2 mum sonra olmalı); SELL simetrik
+  const buy=new Array(N).fill(false), sell=new Array(N).fill(false); let lb=null, ls=null;
+  for(let i=0;i<N;i++){
+    const lbPrev=lb, lsPrev=ls;            // i-1'e kadarki son ham sinyaller
+    if(bRaw[i]) lb=i; if(sRaw[i]) ls=i;
+    if(bRaw[i] && lbPrev!=null && ls!=null && (i-1-lbPrev) > (i-ls)) buy[i]=true;
+    if(sRaw[i] && lsPrev!=null && lb!=null && (i-1-lsPrev) > (i-lb)) sell[i]=true;
+  }
+  return {at, buy, sell, bRaw, sRaw};
+}
+// sinyal listesinden işlem sonuçları (AL -> sonraki SAT)
+function tradeStats(B, buy, sell, from){
+  const tr=[]; let en=null, ei=null;
+  for(let i=from;i<B.length;i++){
+    if(en==null && buy[i]){ en=B[i].c; ei=i; }
+    else if(en!=null && sell[i]){ tr.push({pnl:(B[i].c/en-1)*100, bars:i-ei}); en=null; }
+  }
+  const open = en!=null ? {pnl:(B[B.length-1].c/en-1)*100, bars:B.length-1-ei} : null;
+  const n=tr.length, win=tr.filter(t=>t.pnl>0).length;
+  return {n, win: n? win/n*100 : null, avg: n? tr.reduce((a,t)=>a+t.pnl,0)/n : null, open};
+}
+function lastIdx(arr){ for(let i=arr.length-1;i>=0;i--) if(arr[i]) return i; return null; }
+function kivanc(B){
+  const N=B.length; if(N<40) return null;
+  const st=superTrendK(B), at=alphaTrend(B), last=N-1;
+  const atB=lastIdx(at.buy), atS=lastIdx(at.sell);
+  const atDir = atB==null && atS==null ? (at.at[last]>at.at[last-2]?1:-1) : (atB!=null && (atS==null || atB>atS) ? 1 : -1);
+  const atAgo = atDir>0 ? (atB!=null? last-atB : null) : (atS!=null? last-atS : null);
+  let stAgo=0; for(let i=last;i>0 && st.trend[i-1]===st.trend[last];i--) stAgo++;
+  // ikisi birden: her ikisi yukarıya döndüğü andan itibaren
+  const both = new Array(N).fill(0); let a=0, s0=0;
+  for(let i=0;i<N;i++){ if(at.buy[i]) a=1; if(at.sell[i]) a=-1; s0=st.trend[i]; both[i]= a===1&&s0===1 ? 1 : a===-1&&s0===-1 ? -1 : 0; }
+  const bBuy=both.map((v,i)=>i>0 && v===1 && both[i-1]!==1), bSell=both.map((v,i)=>i>0 && v!==1 && both[i-1]===1);
+  const W=Math.min(50,N-1);
+  return {
+    at:{dir:atDir, ago:atAgo, line:at.at[last], fresh: at.buy[last]?1:at.sell[last]?-1:0, price:atDir>0&&atB!=null?B[atB].c:atDir<0&&atS!=null?B[atS].c:null},
+    st:{dir:st.trend[last], ago:stAgo, line:st.line[last], fresh: st.buy[last]?1:st.sell[last]?-1:0},
+    both: both[last], bothAgo: (()=>{ let n=0; for(let i=last;i>0 && both[i-1]===both[last];i--) n++; return n; })(),
+    get bothFresh(){ return this.both!==0 && this.bothAgo<=1 ? this.both : 0; },
+    stats:{ at:tradeStats(B,at.buy,at.sell,W), st:tradeStats(B,st.buy,st.sell,W), both:tradeStats(B,bBuy,bSell,W), bars:N-W },
+    close:B[last].c, t:B[last].ct
+  };
+}
+
+const OBV={TFS,P,WEIGHT,kivanc,superTrendK,alphaTrend,mfiN,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
 if(typeof module!=="undefined" && module.exports) module.exports=OBV; else root.OBV=OBV;
 })(typeof globalThis!=="undefined"?globalThis:this);
