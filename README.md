@@ -7,12 +7,14 @@ Binance verisiyle canlı çalışan kripto takip panosu ve "Kripto Alarm Sistemi
 Bilgisayarda, tablette ve telefonda aynı linkle açılır. Telefonda ve tablette tarayıcı menüsünden **"Ana ekrana ekle"** dersen uygulama gibi simgesi olur.
 
 ## Panoda neler var
-- **Bugün dikkat et:** SAT/STOP gelen, stopa yaklaşan, kâr kilidi basamağı geçen sinyaller ve riskli pozisyonlar tek yerde.
-- **Sinyallerim:** TradingView v7 alarmlarını yapıştır ya da panonun otomatik taramasına bırak; her sinyal v7 kurallarıyla canlı izlenir.
-- **Balina Takibi:** Yüklü piyasa alımları/satımları, coin bazında balina net akışı ve emir defterindeki büyük alış/satış emirleri (dolunca ya da çekilince haber verir).
-- **v7 Bulut Takibi:** Bilgisayar kapalıyken bulutta çalışan alarmın sonuçları (sistemin pozisyonda olduğu coinler, son sinyaller). Her cihazda aynı.
-- **Geriye dönük test**, Pump Radarı, hacim ve fiyat listeleri, pozisyon ve portföy riski, ana piyasalar, likidasyon haritası, alarm karnesi.
-- Üstteki düğmelerle bölümlere hızlı geç; **Bölümleri seç** ile kullanmadıklarını gizle. Telefonda sağ alttaki **Bölümler** düğmesi başa döndürür.
+Pano 6 sekmeden oluşur (telefonda alttaki çubukta):
+- **Özet:** Piyasa havası, "Bugün dikkat et" ve tarayıcının öne çıkardığı coinler (alıcılar güçlü, satıcılar güçlü, hacim patlamaları).
+- **Tarayıcı:** Hacim ve OBV tarayıcısı. Her coin için 15 dk, 1 sa, 4 sa, günlük ve haftalık grafikte boğa ve ayı uyumsuzluğu, gizli uyumsuzluk, birikme, dağıtım, şişme ve hacim patlaması (alıcı payıyla). Zaman dilimlerini birlikte değerlendiren uyum puanı (−100 / +100) ve açıklamalı notlar. Ayrıca Pump Radarı ve yükselen, hacim, vadeli, BTC'ye göre güç listeleri.
+- **Sinyallerim:** TradingView v7 alarmlarını yapıştır ya da otomatik taramaya bırak; v7 kurallarıyla canlı izlenir. Bulutun açık pozisyonları ve son sinyalleri de burada.
+- **Balina:** Yüklü alım ve satımlar, balina net akışı, emir defterindeki büyük emirler, likidasyon haritası.
+- **Piyasalar:** Altın, gümüş, petrol, endeksler, dolar ve yeni listelemeler.
+- **Araçlar:** Geriye dönük test, pozisyonlar ve portföy riski, alarm karnesi.
+Alarmlar sağ üstteki **Alarmlar** düğmesiyle açılır. Bölüm açıklamaları başlıkların yanındaki **?** düğmesindedir.
 
 ## Cihazlar arası taşıma
 Sinyallerin, pozisyonların ve ayarların her cihazın kendi tarayıcısında saklanır. Başka bir cihaza taşımak için:
@@ -21,7 +23,7 @@ Sinyallerin, pozisyonların ve ayarların her cihazın kendi tarayıcısında sa
 3. O cihazda aynı bölümden **Yedeği yükle**'ye bas ve dosyayı seç.
 
 ## Bilgisayar kapalıyken Telegram alarmı (bulut alarmı)
-Bulut alarmı GitHub'da sürekli açık kalır (her çalışma ~5,5 saat, biri bitince sıradaki devralır). Her saat başı mum kapanışından ~20 saniye sonra v7 kurallarını hesaplar ve Telegram'a yollar: AL, SAT, STOP, kâr kilidi, pump ateşlemeleri, BTC rejimi değişimi, her sabah 09:00 özeti. Arada hacmi en yüksek 40 coinde **yüklü alımları** ve ilk 15 coinde **emir defterindeki büyük alış emirlerini** izler; büyük alış emri konduğunda ve dolduğunda da mesaj atar.
+Bulut alarmı GitHub'da sürekli açık kalır (her çalışma ~5,5 saat; biri bitince sıradakini kendisi başlatır). Her saat başı mum kapanışından ~20 saniye sonra v7 kurallarını hesaplar ve Telegram'a yollar: AL, SAT, STOP, kâr kilidi, pump ateşlemeleri, BTC rejimi değişimi, her sabah 09:00 özeti. Arada hacmi en yüksek 40 coinde **yüklü alımları** ve ilk 15 coinde **emir defterindeki büyük alış emirlerini** izler; büyük alış emri konduğunda ve dolduğunda da mesaj atar.
 
 Bir kez kurman yeterli:
 1. Telegram'da **@BotFather**'a `/newbot` yaz, bir isim ver. Sana verdiği **anahtarı (token)** kopyala. (Panoda Telegram'ı kurduysan aynı anahtarı kullanabilirsin.)

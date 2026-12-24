@@ -1,6 +1,6 @@
 name: v7 bulut alarmı
 # Sürekli mod: her çalışma ~5,5 saat açık kalır ve mum kapanışlarını ~20 sn içinde işler.
-# Zamanlayıcı her 30 dk'da bir yeni çalışma ister; biri açıkken yenisi sırada bekler ve öncekisi bitince hemen başlar.
+# Her çalışma bitince sıradakini kendisi başlatır; zamanlayıcı (her 30 dk) yedek olarak durur.
 on:
   schedule:
     - cron: "7,37 * * * *"
@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
+  actions: write
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -37,3 +38,8 @@ jobs:
         with:
           path: alarm/state
           key: v7-state-${{ github.run_id }}
+      - name: Sıradaki çalışmayı başlat (boşluk kalmasın)
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run alarm.yml --ref main || echo "zamanlayıcı devralacak"

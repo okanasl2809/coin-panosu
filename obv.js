@@ -1,0 +1,112 @@
+/* OBV ve hacim tarama motoru (pano + ileride bulut ortak kullanır).
+   Mum biçimi: {t, o, h, l, c, v, tb (alıcı tarafı hacim), ct}  — sadece KAPANMIŞ mumlar.
+   OBV uyumsuzluğu v7 göstergesiyle aynı mantıkla bulunur: OBV'nin dip/tepe noktaları (pivot) seçilir,
+   fiyatın aynı mumlardaki dip/tepesiyle karşılaştırılır. Fark: dip/tepe 10 değil 3 mum sonra kesinleşir (daha erken). */
+(function(root){
+"use strict";
+const TFS=[{k:"15",lbl:"15 dk",iv:"15m",ms:9e5,w:.10},{k:"60",lbl:"1 sa",iv:"1h",ms:36e5,w:.15},{k:"240",lbl:"4 sa",iv:"4h",ms:144e5,w:.20},{k:"D",lbl:"Gün",iv:"1d",ms:864e5,w:.25},{k:"W",lbl:"Hafta",iv:"1w",ms:6048e5,w:.30}];
+const P={ left:8, right:3, minGap:5, maxGap:60, fresh:12, win:20, volBase:20 };
+function fromBinance(rows, now){ now=now||Date.now(); return rows.map(r=>({t:+r[0],o:+r[1],h:+r[2],l:+r[3],c:+r[4],v:+r[5],ct:+r[6],tb:+r[9]})).filter(b=>b.ct<now); }
+function obvSeries(B){ const o=[0]; for(let i=1;i<B.length;i++) o.push(o[i-1]+(B[i].c>B[i-1].c?B[i].v:B[i].c<B[i-1].c?-B[i].v:0)); return o; }
+function atr(B,n){ const tr=B.map((b,i)=>i?Math.max(b.h-b.l,Math.abs(b.h-B[i-1].c),Math.abs(b.l-B[i-1].c)):b.h-b.l); const o=new Array(B.length).fill(null); let p=null; for(let i=0;i<B.length;i++){ if(i<n-1) continue; if(p==null){ let s=0; for(let j=i-n+1;j<=i;j++) s+=tr[j]; p=s/n; } else p=(p*(n-1)+tr[i])/n; o[i]=p; } return o; }
+function median(a){ if(!a.length) return 0; const s=a.slice().sort((x,y)=>x-y), m=s.length>>1; return s.length%2?s[m]:(s[m-1]+s[m])/2; }
+function slope(a,from,to){ const n=to-from+1; if(n<3) return 0; let sx=0,sy=0,sxy=0,sxx=0; for(let k=0;k<n;k++){ const y=a[from+k]; sx+=k; sy+=y; sxy+=k*y; sxx+=k*k; } return (n*sxy-sx*sy)/(n*sxx-sx*sx); }
+function pivots(a,L,R,isLow){ const out=[]; for(let i=L;i<a.length-R;i++){ let ok=true; for(let j=i-L;j<=i+R;j++){ if(j===i) continue; if(isLow ? (j<i ? a[j]<=a[i] : a[j]<a[i]) : (j<i ? a[j]>=a[i] : a[j]>a[i])){ ok=false; break; } } if(ok) out.push(i); } return out; }
+
+/* Tek zaman dilimi analizi */
+function analyze(B, tfKey){
+  const N=B.length, res={tf:tfKey, n:N, flags:[], score:0, vol:null, trend:0, ok:N>=40};
+  if(!res.ok) return res;
+  const O=obvSeries(B), A=atr(B,14), V=B.map(b=>b.v), last=N-1, a=A[last]||((B[last].h-B[last].l)||B[last].c*0.01);
+  const avgV=V.slice(Math.max(0,N-P.volBase-1),N-1).reduce((s,x)=>s+x,0)/Math.min(P.volBase,N-1) || 1;
+  // OBV eğilimi: OBV, 20 mumluk ortalamasının üstünde mi ve yükseliyor mu
+  let e=null; const k=2/21; for(let i=0;i<N;i++) e = e==null ? O[i] : O[i]*k + e*(1-k);
+  const oSl=slope(O,N-10,last);
+  res.trend = O[last]>e && oSl>0 ? 1 : O[last]<e && oSl<0 ? -1 : 0;
+  // --- uyumsuzluklar (OBV pivotları, fiyat karşılaştırması) ---
+  const thr = 0.35*avgV;  // OBV farkı anlamlı olsun
+  const pl=pivots(O,P.left,P.right,true), ph=pivots(O,P.left,P.right,false);
+  const pair=(arr)=>{ if(arr.length<2) return null; const i2=arr[arr.length-1]; if(last-i2>P.fresh) return null;
+    for(let j=arr.length-2;j>=0;j--){ const g=i2-arr[j]; if(g<P.minGap) continue; if(g>P.maxGap) break; return [arr[j],i2]; } return null; };
+  const lo=pair(pl);
+  if(lo){ const [i1,i2]=lo, p1=B[i1].l, p2=B[i2].l, o1=O[i1], o2=O[i2], dp=(p2-p1)/a;
+    const broken = B[last].c < Math.min(p2,p1) - 0.25*a;  // fiyat dibin altına kapattıysa geçersiz
+    if(!broken){
+      if(p2<p1 && o2-o1>thr) res.flags.push({k:"bull", s:Math.min(1,.5+(o2-o1)/(avgV*6)+Math.min(.3,Math.abs(dp)*.1)), i1,i2,p1,p2,o1,o2, t1:B[i1].t, t2:B[i2].t});
+      else if(p2>p1 && dp>0.3 && o1-o2>thr) res.flags.push({k:"hbull", s:Math.min(1,.4+(o1-o2)/(avgV*8)), i1,i2,p1,p2,o1,o2, t1:B[i1].t, t2:B[i2].t});
+    }
+  }
+  const hi=pair(ph);
+  if(hi){ const [i1,i2]=hi, p1=B[i1].h, p2=B[i2].h, o1=O[i1], o2=O[i2], dp=(p2-p1)/a;
+    const broken = B[last].c > Math.max(p2,p1) + 0.25*a;
+    if(!broken){
+      if(p2>p1 && o1-o2>thr) res.flags.push({k:"bear", s:Math.min(1,.5+(o1-o2)/(avgV*6)+Math.min(.3,Math.abs(dp)*.1)), i1,i2,p1,p2,o1,o2, t1:B[i1].t, t2:B[i2].t});
+      else if(p2<p1 && dp<-0.3 && o2-o1>thr) res.flags.push({k:"hbear", s:Math.min(1,.4+(o2-o1)/(avgV*8)), i1,i2,p1,p2,o1,o2, t1:B[i1].t, t2:B[i2].t});
+    }
+  }
+  // --- birikme / dağıtım / şişme (son 20 mum, regresyon eğimleri) ---
+  const W=Math.min(P.win,N-2), f=last-W+1;
+  const sumV=V.slice(f,last+1).reduce((s,x)=>s+x,0)||1;
+  const mP = slope(B.map(b=>b.c),f,last)*(W-1)/a;      // fiyat hareketi, ATR cinsinden
+  const mO = slope(O,f,last)*(W-1)/sumV;                // OBV hareketi, toplam hacmin payı
+  const pc = (B[last].c/B[f].c-1)*100;
+  res.mP=mP; res.mO=mO; res.pc=pc;
+  if(mO>=0.20 && Math.abs(mP)<=1.0) res.flags.push({k:"acc", s:Math.min(1,mO/0.5), mO, mP, pc, W});
+  else if(mO<=-0.20 && Math.abs(mP)<=1.0) res.flags.push({k:"dist", s:Math.min(1,-mO/0.5), mO, mP, pc, W});
+  else if(mP>=1.5 && mO<=0) res.flags.push({k:"pump", s:Math.min(1,.4+mP/6+(-mO)), mO, mP, pc, W});
+  else if(mP<=-1.5 && mO>=0.10) res.flags.push({k:"absorb", s:Math.min(1,.4+mO), mO, mP, pc, W});
+  else if(mP>=1.5 && mO>=0.20) res.flags.push({k:"upvol", s:Math.min(1,mO/0.5), mO, mP, pc, W});
+  else if(mP<=-1.5 && mO<=-0.20) res.flags.push({k:"dnvol", s:Math.min(1,-mO/0.5), mO, mP, pc, W});
+  // --- hacim patlaması ve alım payı (son kapanmış mum + son 3 mum) ---
+  const base=median(V.slice(Math.max(0,N-1-P.volBase),N-1))||avgV;
+  const r1=V[last]/base, r3=(V[last]+V[last-1]+V[last-2])/(3*base);
+  const tbOk=B[last].tb>0 || B[last-1].tb>0;
+  const buy1 = tbOk && V[last]>0 ? B[last].tb/V[last] : null;
+  const buy3 = tbOk ? (B[last].tb+B[last-1].tb+B[last-2].tb)/Math.max(1e-9,V[last]+V[last-1]+V[last-2]) : null;
+  res.vol={r1, r3, buy1, buy3, up:B[last].c>=B[last].o, quote:V[last]*B[last].c};
+  if(r1>=2.5 || r3>=2){ const r=Math.max(r1,r3), b=r1>=2.5?buy1:buy3, side=b==null ? (B[last].c>=B[last].o?1:-1) : b>=0.58?1:b<=0.42?-1:0;
+    res.flags.push({k: side>0?"vbuy":side<0?"vsell":"vmix", s:Math.min(1,r/6), r, b}); }
+  // --- zaman dilimi puanı ---
+  const W8={bull:.8,hbull:.5,acc:.6,absorb:.5,upvol:.3,vbuy:.35,bear:-.8,hbear:-.5,dist:-.6,pump:-.6,dnvol:-.3,vsell:-.35,vmix:0};
+  let s=res.trend*.15; for(const fl of res.flags) s+=W8[fl.k]*fl.s;
+  res.score=Math.max(-1,Math.min(1,s));
+  res.close=B[last].c; res.t=B[last].ct;
+  return res;
+}
+
+/* Zaman dilimleri arası bağlantı */
+function combine(per){
+  let sc=0, wsum=0; const by={}; for(const tf of TFS){ const r=per[tf.k]; if(!r || !r.ok) continue; by[tf.k]=r; sc+=tf.w*r.score; wsum+=tf.w; }
+  if(!wsum) return {score:0, label:"Veri yok", notes:[], cls:"flat"};
+  let score=sc/wsum*100;
+  const has=(k,tfs)=>tfs.filter(t=>by[t] && by[t].flags.some(f=>f.k===k));
+  const big=["D","W"], mid=["240"], small=["15","60"];
+  const bigBull=big.filter(t=>by[t] && by[t].score>0.25), bigBear=big.filter(t=>by[t] && by[t].score<-0.25);
+  const lowBull=[...small,...mid].filter(t=>by[t] && by[t].flags.some(f=>["bull","hbull","acc","absorb","vbuy"].includes(f.k)));
+  const lowBear=[...small,...mid].filter(t=>by[t] && by[t].flags.some(f=>["bear","hbear","dist","pump","vsell"].includes(f.k)));
+  const notes=[]; const L=t=>TFS.find(x=>x.k===t).lbl;
+  if(bigBull.length && lowBull.length){ score+=10; notes.push({c:"up", t:`Büyük resim alıcılardan yana (${bigBull.map(L).join(", ")}) ve ${lowBull.map(L).join(", ")} grafikte alım işareti var: zaman dilimleri birbirini destekliyor.`}); }
+  else if(bigBear.length && lowBear.length){ score-=10; notes.push({c:"down", t:`Büyük resim satıcılardan yana (${bigBear.map(L).join(", ")}) ve ${lowBear.map(L).join(", ")} grafikte de satış işareti var: düşüş baskısı birden çok zaman diliminde.`}); }
+  else if(bigBear.length && lowBull.length){ score-=5; notes.push({c:"warn", t:`${lowBull.map(L).join(", ")} grafikte alım işareti var ama ${bigBear.map(L).join(", ")} grafik hâlâ satıcıların elinde: trende karşı kısa vadeli tepki olabilir, daha riskli.`}); }
+  else if(bigBull.length && lowBear.length){ notes.push({c:"warn", t:`${bigBull.map(L).join(", ")} grafik alıcılardan yana, ${lowBear.map(L).join(", ")} grafikteki satış işareti büyük trend içinde düzeltme olabilir.`}); }
+  const acc=has("acc",["240","D","W"]); if(acc.length>=2) notes.push({c:"up", t:`${acc.map(L).join(" ve ")} grafikte sessiz birikme: fiyat yatay kalırken OBV yükseliyor. Kırılım gelirse hacimle desteklenmiş olur.`});
+  const pump=has("pump",["60","240","D"]); if(pump.length>=2) notes.push({c:"down", t:`${pump.map(L).join(" ve ")} grafikte fiyat yükselirken OBV düşüyor: yükseliş hacimle desteklenmiyor, şişme riski.`});
+  const hb=has("hbull",["60","240","D"]); if(hb.length && bigBull.length) notes.push({c:"up", t:`${hb.map(L).join(", ")} grafikte gizli boğa uyumsuzluğu: yükseliş trendinde geri çekilme alıcılarla karşılanıyor (trend devamı işareti).`});
+  const hs=has("hbear",["60","240","D"]); if(hs.length && bigBear.length) notes.push({c:"down", t:`${hs.map(L).join(", ")} grafikte gizli ayı uyumsuzluğu: düşüş trendindeki tepki satışla karşılanıyor (trend devamı işareti).`});
+  const vb=has("vbuy",["15","60","240","D"]), vs=has("vsell",["15","60","240","D"]);
+  if(vb.length>=2){ score+=5; notes.push({c:"up", t:`${vb.map(L).join(" ve ")} grafikte aynı anda yüklü alım hacmi: alıcılar birden çok zaman diliminde agresif.`}); }
+  else if(vs.length>=2){ score-=5; notes.push({c:"down", t:`${vs.map(L).join(" ve ")} grafikte aynı anda yüklü satış hacmi: satıcılar birden çok zaman diliminde agresif.`}); }
+  const bd=has("bull",["15","60","240","D","W"]), sd=has("bear",["15","60","240","D","W"]);
+  if(bd.length>=2 && !notes.some(n=>n.c==="up")) notes.push({c:"up", t:`${bd.map(L).join(", ")} grafikte birlikte boğa uyumsuzluğu: satış baskısı birden çok zaman diliminde zayıflıyor.`});
+  if(sd.length>=2 && !notes.some(n=>n.c==="down")) notes.push({c:"down", t:`${sd.map(L).join(", ")} grafikte birlikte ayı uyumsuzluğu: yükseliş birden çok zaman diliminde güç kaybediyor.`});
+  score=Math.max(-100,Math.min(100,score));
+  const label = score>=40?"Güçlü alıcı baskısı":score>=15?"Alıcılar önde":score<=-40?"Güçlü satıcı baskısı":score<=-15?"Satıcılar önde":"Kararsız";
+  return {score:Math.round(score), label, notes, cls: score>=15?"up":score<=-15?"down":"flat"};
+}
+const NAMES={bull:"Boğa uyumsuzluğu",hbull:"Gizli boğa",acc:"Birikme",absorb:"Düşüşte alım",upvol:"Hacimli yükseliş",vbuy:"Hacim patlaması (alım)",
+  bear:"Ayı uyumsuzluğu",hbear:"Gizli ayı",dist:"Dağıtım",pump:"Şişme",dnvol:"Hacimli düşüş",vsell:"Hacim patlaması (satış)",vmix:"Hacim patlaması"};
+const SHORT={bull:"Boğa uyms.",hbull:"Gizli boğa",acc:"Birikme",absorb:"Düşüşte alım",upvol:"Hacimli",vbuy:"Alım",bear:"Ayı uyms.",hbear:"Gizli ayı",dist:"Dağıtım",pump:"Şişme",dnvol:"Hacimli",vsell:"Satış",vmix:"Hacim"};
+const DIR={bull:1,hbull:1,acc:1,absorb:1,upvol:1,vbuy:1,bear:-1,hbear:-1,dist:-1,pump:-1,dnvol:-1,vsell:-1,vmix:0};
+const OBV={TFS,P,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
+if(typeof module!=="undefined" && module.exports) module.exports=OBV; else root.OBV=OBV;
+})(typeof globalThis!=="undefined"?globalThis:this);

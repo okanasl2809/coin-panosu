@@ -59,7 +59,7 @@ export function createWhale({ cfg, syms, vol24, api, notify, fmt, tv, WS = globa
           const key = String(Math.round(Math.log(w.px) / Math.log(1.002)));
           seenNow.add(key);
           const o = map[key] || (map[key] = { first: now, n: 0, px: w.px, usd: w.usd, sent: false });
-          o.n++; o.usd = w.usd; o.px = w.px; o.seen = now;
+          o.n++; o.usd = w.usd; o.px = w.px; o.seen = now; if (o.dist == null) o.dist = (1 - w.px / mid) * 100;
           if (o.n >= 2 && !o.sent) {
             o.sent = true;
             const ck = s + "wall", big = w.usd >= 3 * W;
@@ -75,7 +75,7 @@ export function createWhale({ cfg, syms, vol24, api, notify, fmt, tv, WS = globa
           if (seenNow.has(key)) continue;
           const o = map[key]; delete map[key];
           if (!o.sent) continue;
-          const filled = low[s] != null && low[s] <= o.px * 1.0008;
+          const filled = (o.dist || 0) >= 0.15 && low[s] != null && low[s] <= o.px * 1.0008; // fiyata yapışık duvarlar sayılmaz
           events.unshift({ type: filled ? "filled" : "pulled", t: now, sym: s, px: o.px, usd: o.usd });
           if (filled && sentThis++ < C.duvar_tur_mesaj + 1) notify(`✅ ALIM EMRİ GERÇEKLEŞTİ: ${s} ${fmt(o.px)} seviyesindeki ${fmtUsd(o.usd)} alış duvarına satış geldi ve emir doldu. Fiyat şu an ${fmt(last[s] || o.px)}.\n${tv(s)}`, { t: now, sym: s, kind: "doldu", usd: Math.round(o.usd), px: o.px });
         }

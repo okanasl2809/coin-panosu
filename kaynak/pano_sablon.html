@@ -44,7 +44,7 @@ h1{font-size:18px;font-weight:600;margin:0;letter-spacing:-.01em}
 .status{font:12px var(--mono);color:var(--muted);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);display:inline-block}
 .dot.on{background:var(--up)} .dot.off{background:var(--down)}
-.badge{display:none;font:600 12px var(--sans);color:#fff;background:var(--hot);border-radius:999px;padding:2px 8px;text-decoration:none}
+.badge{display:none;font:600 11px var(--sans);color:#fff;background:var(--hot);border-radius:999px;padding:1px 7px;margin-left:6px}
 .badge.show{display:inline-block}
 .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
 .lbl{font-size:12px;color:var(--muted)}
@@ -57,7 +57,7 @@ h1{font-size:18px;font-weight:600;margin:0;letter-spacing:-.01em}
 input[type=search]{flex:1 1 140px;min-width:0;max-width:260px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
 .note{font-size:12px;color:var(--muted);margin:8px 0 0}
 
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:12px;align-items:start;margin-top:12px}
+.layout{display:block;margin-top:12px}
 .panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-width:0;overflow:hidden}
 .ph{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
@@ -93,7 +93,9 @@ input[type=search]{flex:1 1 140px;min-width:0;max-width:260px;padding:6px 10px;b
 .more{display:block;width:100%;padding:9px;border:0;border-top:1px solid var(--line);background:var(--panel);color:var(--accent);font:500 13px var(--sans);cursor:pointer}
 .empty{padding:26px 12px;text-align:center;color:var(--muted);font-size:13px}
 
-.alarms{position:sticky;top:calc(var(--hdr) + 12px);max-height:calc(100vh - var(--hdr) - 24px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.alarms{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:50;display:flex;flex-direction:column;background:var(--panel);border-left:1px solid var(--line);overflow:hidden;transform:translateX(102%);transition:transform .22s ease;box-shadow:-10px 0 30px rgba(0,0,0,.18);padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.alarms.open{transform:none}
+.alarms .logwrap{min-height:180px}
 .ah{padding:10px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ah h2{font-size:15px;font-weight:600;margin:0}
 .ah .acts{display:flex;gap:6px;flex-wrap:wrap}
@@ -424,16 +426,6 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
 @media (max-width:640px){ .scr{grid-template-columns:70px minmax(0,1fr) 92px;} .scr .scn{grid-column:2/4} .scr>span:last-child{grid-column:3} .sgtools .meta{margin-left:0} }
 /* hızlı geçiş, bugün, bulut, telefon kartları */
 .panel,.alarms{scroll-margin-top:calc(var(--hdr) + 8px)}
-.qnav{display:flex;align-items:center;gap:6px;margin-top:8px;min-width:0}
-.qnav-l{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;flex:1 1 auto;min-width:0;-webkit-overflow-scrolling:touch}
-.qnav-l::-webkit-scrollbar{display:none}
-.qnav button,.qnav summary{all:unset;cursor:pointer;white-space:nowrap;font:500 12.5px var(--sans);padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);color:var(--fg)}
-.qnav button:hover,.qnav summary:hover{border-color:var(--accent);color:var(--accent)}
-.qnav button:focus-visible,.qnav summary:focus-visible{outline:2px solid var(--accent)}
-.qnav details{position:relative;flex:none}
-.qnav summary::-webkit-details-marker{display:none}
-.qnav-m{position:absolute;right:0;top:calc(100% + 6px);z-index:20;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:6px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:13px}
-.thbtn{font-size:12px!important;padding:3px 8px!important}
 .today .ph{border-bottom:0}
 #td-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px;padding:0 12px 12px}
 #td-list .mnote{grid-column:1/-1;margin:0}
@@ -466,11 +458,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
   .sgm{grid-template-columns:minmax(0,1fr) auto}
   #td-list{grid-template-columns:1fr}
   .clbar .meta{margin-left:0}
-  header{position:relative}
-  .panel,.alarms{scroll-margin-top:8px}
-  .fab{display:flex}
 }
-.fab{display:none;position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:30;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:0;background:var(--accent);color:#fff;font:600 13px var(--sans);box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 /* balina takibi */
 .whset{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
 .whset select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
@@ -501,12 +489,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
 @media (max-width:900px){ .rdgrid{grid-template-columns:1fr} .rdcol{border-right:0;border-bottom:1px solid var(--line);max-height:none} .dgrid{grid-template-columns:1fr} .dgrid>.dcol{border-right:0;border-bottom:1px solid var(--line)} .regime{grid-template-columns:1fr} .rgmain{border-right:0;border-bottom:1px solid var(--line)} }
 @media (max-width:520px){ .rcf{grid-template-columns:1fr} .dchart{height:320px} }
 
-@media (max-width:1150px){
-  .layout{grid-template-columns:1fr}
-  .alarms{position:static;max-height:none}
-  .logwrap{max-height:340px}
-  .rulewrap{max-height:none}
-}
+
 @media (max-width:760px){
   .panels{grid-template-columns:1fr}
   .p-vol .row{grid-template-columns:24px minmax(0,1fr) 62px 62px 52px}
@@ -515,39 +498,149 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
   .row{padding-left:8px;padding-right:8px;gap:6px}
 }
 @media (prefers-reduced-motion:reduce){.row.rise,.li.new{animation:none}}
+/* ===== sade düzen: sekmeler, çekmece, tarayıcı ===== */
+.top{flex-wrap:nowrap}
+.tabs{display:flex;gap:2px;flex:1 1 auto;justify-content:center;min-width:0;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{all:unset;cursor:pointer;padding:7px 12px;border-radius:8px;font:500 13.5px var(--sans);color:var(--muted);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tabs button i{font-style:normal;font-size:13px;opacity:.75}
+.tabs button:hover{color:var(--fg)}
+.tabs button[aria-current="page"]{background:var(--panel);color:var(--accent);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.status{flex-wrap:nowrap}
+.live{display:inline-flex;gap:6px;align-items:center}
+.btn.icon{padding:4px 9px;font-size:14px;line-height:1.1}
+.albtn{display:inline-flex;align-items:center}
+.note:empty{display:none}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:45}
+.ah{position:relative;padding-right:52px} #alx{position:absolute;top:8px;right:10px}
+.hbtn{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--muted);font:600 11px var(--sans);display:inline-flex;align-items:center;justify-content:center;margin-right:auto;flex:none}
+.hbtn:hover,.hbtn[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.hbtn:focus-visible{outline:2px solid var(--accent)}
+.ph .help{display:none}
+.ph.showhelp .help{display:block}
+.listbar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px}
+details.opts{border-top:1px solid var(--line)}
+details.opts>summary{cursor:pointer;padding:10px 12px;font:600 13px var(--sans);list-style:none;display:flex;gap:8px;align-items:center}
+details.opts>summary::-webkit-details-marker{display:none}
+details.opts>summary::before{content:"▸";color:var(--muted);width:10px}
+details.opts[open]>summary::before{content:"▾"}
+details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:auto}
+/* öne çıkanlar */
+.otgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.otgrid>div{border-right:1px solid var(--line);min-width:0}
+.otgrid>div:last-child{border-right:0}
+.otr{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 12px;border-bottom:1px solid var(--line);width:100%}
+.otr:hover{background:var(--bg)} .otr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.otr span{font:600 13px var(--mono);font-variant-numeric:tabular-nums}
+.otr small{grid-column:1/-1;color:var(--muted);font-size:12px;line-height:1.35}
+.otgrid .mnote{padding:12px;margin:0}
+/* tarayıcı */
+.obtool{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.obtool select{padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.obtool input[type=search]{max-width:180px}
+.mt.oxt{min-width:980px}
+.oxt td.oxc{text-align:left;white-space:normal;min-width:120px;font-family:var(--sans)}
+.oxt td.obc.na{color:var(--muted)}
+.oxb{display:inline-block;font:600 11px var(--sans);padding:2px 6px;border-radius:5px;margin:1px 3px 1px 0;background:var(--bg);color:var(--muted);white-space:nowrap}
+.obb.up{color:var(--up);background:var(--up-bg)} .obb.down{color:var(--down);background:var(--down-bg)}
+.obb.str{box-shadow:inset 0 0 0 1.5px currentColor}
+.obb.mute{background:none;padding-left:0}
+.oxtr{font-style:normal;font-weight:700;margin-right:4px;color:var(--muted)} .obtr.up{color:var(--up)} .obtr.down{color:var(--down)}
+.oxr{cursor:pointer} .oxr:hover td,.obr.open td{background:var(--bg)}
+.oxr:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.oxn{display:flex;gap:4px;align-items:center;font-family:var(--sans)} .oxn .q{color:var(--muted);font-size:11.5px}
+.oxp{display:block;color:var(--muted);font-size:11px;margin-top:1px}
+.oxv{min-width:100px} .oxv small{display:block;color:var(--muted);font:10.5px var(--sans)} .oxv .mute{color:var(--muted);font-family:var(--sans)}
+.oxs{min-width:140px}
+.oxsc{display:flex;align-items:center;gap:6px;justify-content:flex-end}
+.oxsc b{min-width:34px;text-align:right}
+.obsc.up b{color:var(--up)} .obsc.down b{color:var(--down)}
+.oxbar{position:relative;width:70px;height:6px;background:var(--bg);border-radius:3px;overflow:hidden;flex:none}
+.oxbar::after{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:var(--line)}
+.oxbar i{position:absolute;top:0;bottom:0;background:var(--muted)}
+.obsc.up .oxbar i{background:var(--up)} .obsc.down .oxbar i{background:var(--down)}
+.oxs small{display:block;color:var(--muted);font:11px var(--sans);text-align:right}
+.oxd>td{background:var(--bg)!important;white-space:normal;text-align:left!important;font-family:var(--sans)!important;padding:0!important;position:static!important}
+.oxdet{padding:12px 14px 14px;display:grid;gap:10px;max-width:1100px}
+.oxnotes{margin:0;padding-left:18px;font-size:13px;display:grid;gap:4px}
+.oxnotes li.up::marker{color:var(--up)} .oxnotes li.down::marker{color:var(--down)} .oxnotes li.warn::marker{color:var(--warn)}
+.oxdl{display:grid;grid-template-columns:64px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.45;border-top:1px solid var(--line);padding-top:8px}
+.oxdl>b{font-weight:600}
+.oxdl p{margin:0 0 4px}
+.oxdl .mute{color:var(--muted)}
+.oxdact{display:flex;gap:6px;flex-wrap:wrap}
+.oxempty{text-align:center!important;color:var(--muted);padding:24px!important;font-family:var(--sans)!important}
+.oxlegend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+@media (max-width:1000px){ .tabs button i{display:none} .tabs button{padding:7px 9px} #stat{display:none} }
+@media (max-width:760px){
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  h1{font-size:16px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding:4px max(4px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-bottom,0px))}
+  .tabs button{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:10.5px;justify-content:center;text-align:center;border-radius:6px}
+  .tabs button i{display:block;font-size:17px;opacity:1}
+  .tabs button[aria-current="page"]{box-shadow:none;background:none}
+  .otgrid{grid-template-columns:1fr} .otgrid>div{border-right:0;border-bottom:1px solid var(--line)}
+  .oxdl{grid-template-columns:1fr;gap:2px}
+  .obtool input[type=search]{max-width:none;flex:1 1 100%}
+  .alarms{width:100%}
+}
+.dobv{padding:10px 12px;border-bottom:1px solid var(--line);display:grid;gap:8px}
+.dobvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .dobvh .link{margin-left:auto}
+.dobvg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.dobvg>div{border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+.dobvg small{display:block;color:var(--muted);font-size:11px;margin-bottom:2px}
+.dobvg .mute{color:var(--muted);font-size:12px}
+.dobvn{margin:0;font-size:12.5px;color:var(--muted)}
+@media (max-width:760px){ .dobvg{grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width:760px){
+  .regchip{display:none}
+  .rgmain{padding:10px 12px}
+  .rgparts{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;padding:10px 12px}
+  .mt.oxt{min-width:0}
+  .oxt thead{display:none}
+  .oxt,.oxt tbody{display:block}
+  .oxt tr.oxr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px 4px;padding:10px;border-bottom:1px solid var(--line)}
+  .oxt tr.oxr>td{border:0;padding:0;position:static!important;background:none!important;min-width:0}
+  .oxt tr.oxr>td:first-child{grid-column:1/4;grid-row:1}
+  .oxt tr.oxr>td.oxs{grid-column:4/6;grid-row:1;min-width:0}
+  .oxt tr.oxr>td.oxc{font-size:11px;white-space:normal;grid-row:2}
+  .oxt tr.oxr>td.oxc::before{content:attr(data-l);display:block;font:600 10px var(--sans);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+  .oxt tr.oxr>td.oxv{grid-column:1/-1;grid-row:3;text-align:left;min-width:0}
+  .oxt tr.oxr>td.oxv small{display:inline;margin-left:6px}
+  .oxt .oxb{font-size:10px;padding:1px 4px;white-space:normal}
+  .oxt tr.oxd{display:block} .oxt tr.oxd>td{display:block}
+  .oxbar{width:54px}
+}
+@media (max-width:760px){ .oxt tr.oxr>td.oxv:has(.mute){display:none} }
+
 </style>
 </head>
 <body>
 <header id="hdr">
   <div class="top">
-    <h1>Yükselenler Panosu</h1>
+    <h1>Pano</h1>
+    <nav class="tabs" id="tabs" aria-label="Bölümler">
+      <button type="button" data-tab="ozet"><i>◎</i><span>Özet</span></button>
+      <button type="button" data-tab="tarama"><i>⌕</i><span>Tarayıcı</span></button>
+      <button type="button" data-tab="sinyal"><i>◈</i><span>Sinyallerim</span></button>
+      <button type="button" data-tab="balina"><i>◉</i><span>Balina</span></button>
+      <button type="button" data-tab="piyasa"><i>◷</i><span>Piyasalar</span></button>
+      <button type="button" data-tab="arac"><i>⚙</i><span>Araçlar</span></button>
+    </nav>
     <div class="status">
       <button class="regchip" id="regchip" type="button" hidden>Piyasa havası</button>
-      <button class="btn thbtn" id="thbtn" type="button">Tema</button>
-      <a class="badge" id="badge" href="#alarms">0 yeni alarm</a>
-      <span class="dot" id="dot"></span><span id="stat">Bağlanıyor…</span>
-      <span id="prog"></span>
+      <span class="live" title="Bağlantı durumu"><span class="dot" id="dot"></span><span id="stat">Bağlanıyor…</span><span id="prog"></span></span>
+      <button class="btn" id="thbtn" type="button">Tema</button>
+      <button class="btn albtn" id="albtn" type="button" aria-controls="alarms" aria-expanded="false">Alarmlar<span class="badge" id="badge"></span></button>
     </div>
-  </div>
-  <div class="controls">
-    <span class="lbl">Süre</span>
-    <div class="seg" role="group" aria-label="Süre" id="tf">
-      <button data-v="15">15 dk</button><button data-v="60">1 saat</button><button data-v="240">4 saat</button><button data-v="1440">24 saat</button>
-    </div>
-    <span class="lbl">Piyasa</span>
-    <div class="seg" role="group" aria-label="Piyasa" id="mk">
-      <button data-v="all">Hepsi</button><button data-v="f">Vadeli</button><button data-v="s">Spot</button><button data-v="fav">Takip</button>
-    </div>
-    <input type="search" id="q" placeholder="Coin ara (örn. SOL)" autocomplete="off" aria-label="Coin ara">
   </div>
   <p class="note" id="note"></p>
-  <nav class="qnav" id="qnav" aria-label="Bölümlere git"><div class="qnav-l" id="qnav-l"></div>
-    <details id="qnav-d"><summary>Bölümleri seç</summary><div class="qnav-m" id="qnav-m"></div></details></nav>
 </header>
 
 <div class="layout">
   <main class="panels">
-    <section class="panel macro regime" aria-labelledby="h-rg" id="regime">
+    <section class="panel macro regime" aria-labelledby="h-rg" id="regime" data-tab="ozet">
       <div class="rgmain">
         <h2 id="h-rg">Piyasa havası</h2>
         <div class="rgscore"><span id="rg-num">–</span><span id="rg-lab">hesaplanıyor</span></div>
@@ -556,19 +649,43 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       <div class="rgparts" id="rg-parts"></div>
     </section>
 
-    <section class="panel macro today" aria-labelledby="h-td" id="today">
+    <section class="panel macro today" aria-labelledby="h-td" id="today" data-tab="ozet">
       <div class="ph"><h2 id="h-td">Bugün dikkat et</h2><span class="meta" id="td-n"></span></div>
       <div id="td-list"></div>
     </section>
 
-    <section class="panel macro" aria-labelledby="h-sg" id="sigsec">
+    <section class="panel macro" aria-labelledby="h-ot" id="obtop" data-tab="ozet">
+      <div class="ph"><h2 id="h-ot">Öne çıkanlar</h2><span class="meta" id="ot-st"></span><button class="link" type="button" data-gotab="tarama">Tarayıcıyı aç →</button>
+        <p class="help">Hacim ve OBV tarayıcısının 15 dk, 1 sa, 4 sa, günlük ve haftalık grafikleri birlikte değerlendirerek öne çıkardığı coinler. Puan −100 ile +100 arası: artı alıcıların, eksi satıcıların baskın olduğunu gösterir. Bir coine dokununca ayrıntısı açılır.</p></div>
+      <div class="otgrid">
+        <div><div class="lqh"><span>Alıcılar güçlü</span></div><div id="ot-bull"></div></div>
+        <div><div class="lqh"><span>Satıcılar güçlü</span></div><div id="ot-bear"></div></div>
+        <div><div class="lqh"><span>Hacim patlamaları</span></div><div id="ot-vol"></div></div>
+      </div>
+    </section>
+
+    <section class="panel macro" aria-labelledby="h-ob" id="obsec" data-tab="tarama">
+      <div class="ph"><h2 id="h-ob">Hacim ve OBV Tarayıcısı</h2><span class="meta" id="ob-st"></span>
+        <p class="help">Her coin için 5 zaman diliminde OBV (alış-satış hacmi dengesi) ile fiyatı karşılaştırır. <b>Boğa uyumsuzluğu</b>: fiyat daha düşük dip yaparken OBV daha yüksek dip yapar. <b>Ayı uyumsuzluğu</b>: fiyat daha yüksek tepe yaparken OBV daha düşük tepe yapar. <b>Gizli boğa / gizli ayı</b>: trend devamı işaretleri. <b>Birikme</b>: fiyat yatayken OBV yükselir (sessiz alım). <b>Dağıtım</b>: fiyat yatayken OBV düşer (sessiz satış). <b>Şişme</b>: fiyat yükselirken OBV düşer. <b>Hacim</b>: son kapanan mumun hacmi normalin kaç katı ve alıcıların payı. <b>Uyum</b> puanı zaman dilimlerini birlikte değerlendirir: büyük zaman dilimleri daha ağır basar, aynı yöne bakan zaman dilimleri puanı güçlendirir. Satıra dokununca her zaman diliminin açıklaması açılır.</p></div>
+      <div class="obtool">
+        <div class="seg sm" role="group" aria-label="Filtre" id="ob-filt"><button data-v="all">Hepsi</button><button data-v="bull">Boğa uyms.</button><button data-v="bear">Ayı uyms.</button><button data-v="acc">Birikme</button><button data-v="pump">Şişme / dağıtım</button><button data-v="vol">Hacim patlaması</button></div>
+        <label class="lbl">Coinler <select id="ob-n"><option value="20">İlk 20 + takip</option><option value="40">İlk 40 + takip</option><option value="60">İlk 60 + takip</option><option value="100">İlk 100 + takip</option></select></label>
+        <label class="lbl">Sırala <select id="ob-sort"><option value="abs">En güçlü sinyal</option><option value="bull">En çok alıcı</option><option value="bear">En çok satıcı</option><option value="vol">Hacim</option></select></label>
+        <label class="chk"><input type="checkbox" id="ob-al"> Güçlü sinyalde alarm</label>
+        <input type="search" id="ob-q" placeholder="Coin ara" aria-label="Tarayıcıda coin ara" autocomplete="off">
+      </div>
+      <div class="mtw"><table class="mt oxt"><thead><tr><th>Coin</th><th>15 dk</th><th>1 sa</th><th>4 sa</th><th>Gün</th><th>Hafta</th><th>En büyük hacim</th><th>Uyum</th></tr></thead><tbody id="ob-body"></tbody></table></div>
+      <p class="oxlegend"><span class="oxb up">▲ Boğa uyms.</span><span class="oxb up">↗ Gizli boğa</span><span class="oxb up">◆ Birikme</span><span class="oxb down">▼ Ayı uyms.</span><span class="oxb down">↘ Gizli ayı</span><span class="oxb down">⚠ Şişme</span><span class="oxb down">◇ Dağıtım</span><span><i class="oxtr up">↑</i><i class="oxtr down">↓</i> OBV yönü</span></p>
+    </section>
+
+    <section class="panel macro" aria-labelledby="h-sg" id="sigsec" data-tab="sinyal">
       <div class="ph">
         <h2 id="h-sg">Sinyallerim</h2>
         <span class="meta" id="sg-btc"></span>
         <p class="help">TradingView'deki "Kripto Alarm Sistemi v7" alarm mesajını aşağıya yapıştır. Pano sinyali göstergenin kurallarıyla, Binance verisinden canlı izler: SuperTrend (10, 3) iz süren satış, ATR stopu, kâr kilidi merdiveni (1 saat ve günlükte), pump sinyallerinde iz süren stop. SAT, STOP ya da "stopu taşı" anında alarm çalar. SAT, STOP veya KÂR KİLİTLENDİ mesajını yapıştırırsan eşleşen sinyal güncellenir. Yatırım tavsiyesi değildir.</p>
       </div>
       <div class="sgin">
-        <textarea id="sg-txt" aria-label="Alarm mesajı" placeholder="Alarm mesajını buraya yapıştır. Örnek: 💚 GÜÇLÜ TREND AL [4 Saat]: SOLUSDT @ 182.5 | Pozisyon: %4.2 | Stop: 170.1"></textarea>
+        <textarea id="sg-txt" rows="2" aria-label="Alarm mesajı" placeholder="Alarm mesajını buraya yapıştır. Örnek: 💚 GÜÇLÜ TREND AL [4 Saat]: SOLUSDT @ 182.5 | Pozisyon: %4.2 | Stop: 170.1"></textarea>
         <div class="sgbtns"><button class="btn primary" type="button" id="sg-add">Sinyali ekle</button><button class="btn" type="button" id="sg-man-t">Elle ekle</button><span class="sgmsg" id="sg-msg"></span></div>
         <form class="sgman" id="sg-man" hidden novalidate>
           <input id="sm-coin" placeholder="Coin (örn. SOL)" aria-label="Coin" autocomplete="off">
@@ -584,6 +701,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
           <button class="btn primary" type="submit">Ekle</button><span class="err" id="sm-err"></span>
         </form>
       </div>
+      <details class="opts"><summary>Otomatik v7 taraması ve sonuçları</summary>
       <div class="scbar" id="scbar">
         <label class="chk"><input type="checkbox" id="sc-on"> <b>Otomatik v7 taraması</b></label>
         <span class="lbl">Zaman dilimi:</span>
@@ -594,14 +712,16 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
         <span class="meta" id="sc-st"></span>
       </div>
       <details class="scfeed" id="sc-feedw"><summary>Tarama sonuçları <span class="meta" id="sc-n"></span><button class="link" type="button" id="sc-clr">Temizle</button></summary><div id="sc-feed"></div></details>
+      </details>
       <div class="sgtools"><label class="lbl">Sırala <select id="sg-sort"><option value="new">Eklenme sırası</option><option value="align">Uyum puanı</option><option value="res">Sonuç</option><option value="risk">Stopa yakınlık</option></select></label><span class="meta" id="sg-risk"></span></div>
       <div class="mtw" id="sg-cards"></div>
-      <div class="lqh"><span>Kapanan sinyaller</span><span class="meta" id="sg-stats"></span></div>
+      <details class="opts"><summary>Kapanan sinyaller ve karne <span class="meta" id="sg-stats"></span></summary>
       <div class="mtw"><table class="mt sgt"><thead><tr><th>Coin</th><th>Sinyal</th><th>Giriş</th><th>Çıkış</th><th>Sonuç</th><th>R</th><th>Neden</th><th></th></tr></thead><tbody id="sg-hist"></tbody></table></div>
       <div id="sg-karne"></div>
+      </details>
     </section>
 
-    <section class="panel macro" aria-labelledby="h-cl" id="cloudsec">
+    <section class="panel macro" aria-labelledby="h-cl" id="cloudsec" data-tab="sinyal">
       <div class="ph">
         <h2 id="h-cl">v7 Bulut Takibi</h2>
         <div class="seg sm" role="group" aria-label="Görünüm" id="cl-tabs"><button data-v="open">Açık pozisyonlar</button><button data-v="feed">Son sinyaller</button></div>
@@ -612,7 +732,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       <div id="cl-body"></div>
     </section>
 
-    <section class="panel macro" aria-labelledby="h-wh" id="whalesec">
+    <section class="panel macro" aria-labelledby="h-wh" id="whalesec" data-tab="balina">
       <div class="ph">
         <h2 id="h-wh">Balina Takibi</h2>
         <span class="meta" id="wh-st"></span>
@@ -635,7 +755,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       <div id="wh-cloud"></div>
     </section>
 
-    <section class="panel macro" aria-labelledby="h-bt" id="btsec">
+    <section class="panel macro" aria-labelledby="h-bt" id="btsec" data-tab="arac">
       <div class="ph">
         <h2 id="h-bt">Geriye Dönük Test</h2>
         <p class="help">v7 kurallarını bir coinin geçmiş verisinde çalıştırır: sistem geçmişte nerede AL verirdi, nerede satardı ve sonuç ne olurdu. Ayarları değiştirip hangisinin o coinde daha iyi çalıştığını görebilirsin. Geçmiş sonuç geleceği garanti etmez.</p>
@@ -659,7 +779,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       <div id="bt-out"><p class="mnote">Coin yaz ve "Testi çalıştır"a bas. Sinyallerim'deki bir satırın ayrıntısından da "Geçmişte test et" ile açabilirsin.</p></div>
     </section>
 
-    <section class="panel macro" aria-labelledby="h-rd" id="radar">
+    <section class="panel macro" aria-labelledby="h-rd" id="radar" data-tab="tarama">
       <div class="ph">
         <h2 id="h-rd">Pump Radarı</h2>
         <span class="meta" id="rd-count"></span>
@@ -674,7 +794,15 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       </div>
     </section>
 
-    <section class="panel p-rise" aria-labelledby="h-rise" id="sec-rise">
+    <div class="panel macro listbar" id="listbar" data-tab="tarama">
+      <span class="lbl">Süre</span>
+      <div class="seg" role="group" aria-label="Süre" id="tf"><button data-v="15">15 dk</button><button data-v="60">1 saat</button><button data-v="240">4 saat</button><button data-v="1440">24 saat</button></div>
+      <span class="lbl">Piyasa</span>
+      <div class="seg" role="group" aria-label="Piyasa" id="mk"><button data-v="all">Hepsi</button><button data-v="f">Vadeli</button><button data-v="s">Spot</button><button data-v="fav">Takip</button></div>
+      <input type="search" id="q" placeholder="Coin ara (örn. SOL)" autocomplete="off" aria-label="Coin ara">
+    </div>
+
+    <section class="panel p-rise" aria-labelledby="h-rise" id="sec-rise" data-tab="tarama">
       <div class="ph">
         <h2 id="h-rise">Yükselenler</h2>
         <div class="seg sm" role="group" aria-label="Yön" id="dir"><button data-v="up">Yükselen</button><button data-v="down">Düşen</button></div>
@@ -687,7 +815,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       </div>
     </section>
 
-    <section class="panel p-vol" aria-labelledby="h-vol" id="sec-vol">
+    <section class="panel p-vol" aria-labelledby="h-vol" id="sec-vol" data-tab="tarama">
       <div class="ph">
         <h2 id="h-vol">Hacim Patlaması</h2>
         <div class="seg sm" role="group" aria-label="Hacim penceresi" id="vw"><button data-v="15">15 dk</button><button data-v="60">1 saat</button><button data-v="240">4 saat</button><button data-v="1440">24 saat</button></div>
@@ -700,7 +828,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       </div>
     </section>
 
-    <section class="panel p-fut" aria-labelledby="h-fut" id="sec-fut">
+    <section class="panel p-fut" aria-labelledby="h-fut" id="sec-fut" data-tab="tarama">
       <div class="ph">
         <h2 id="h-fut">Vadeli Göstergeler</h2>
         <div class="seg sm" role="group" aria-label="Sıralama" id="fs"><button data-v="oi">AP artışı</button><button data-v="fh">Fonlama +</button><button data-v="fl">Fonlama −</button></div>
@@ -713,7 +841,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       </div>
     </section>
 
-    <section class="panel p-rs" aria-labelledby="h-rs" id="sec-rs">
+    <section class="panel p-rs" aria-labelledby="h-rs" id="sec-rs" data-tab="tarama">
       <div class="ph">
         <h2 id="h-rs">BTC'ye Göre Güç</h2>
         <span class="meta" id="btcchg">BTC: –</span>
@@ -726,7 +854,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       </div>
     </section>
 
-    <section class="panel macro" aria-labelledby="h-ps" id="possec">
+    <section class="panel macro" aria-labelledby="h-ps" id="possec" data-tab="arac">
       <div class="ph">
         <h2 id="h-ps">Pozisyonlarım ve Risk Hesabı</h2>
         <p class="help">Açtığın işlemleri elle gir: kâr/zarar, likidasyon fiyatı ve stop/hedef canlı izlenir. Likidasyona %3'ten az kalınca, stop ya da hedef gelince alarm çalar. Binance hesabına bağlanmaz, bilgiler sadece bu bilgisayarda durur.</p>
@@ -764,7 +892,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       </div>
     </section>
 
-    <section class="panel macro" aria-labelledby="h-mk" id="macro">
+    <section class="panel macro" aria-labelledby="h-mk" id="macro" data-tab="piyasa">
       <div class="ph">
         <h2 id="h-mk">Ana Piyasalar</h2>
         <span class="meta" id="mk-upd"></span>
@@ -773,7 +901,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       <div class="mgrid" id="mgrid"></div>
     </section>
 
-    <section class="panel macro" aria-labelledby="h-lq" id="liqsec">
+    <section class="panel macro" aria-labelledby="h-lq" id="liqsec" data-tab="balina">
       <div class="ph">
         <h2 id="h-lq">Likidasyon Haritası ve Emir Defteri</h2>
         <div class="seg sm" role="group" aria-label="Piyasa seç" id="lqs"><button data-v="BTCUSDT">BTC</button><button data-v="ETHUSDT">ETH</button><button data-v="XAUUSDT">Altın</button></div>
@@ -797,7 +925,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       </div>
     </section>
 
-    <section class="panel" aria-labelledby="h-nl" id="newlist">
+    <section class="panel" aria-labelledby="h-nl" id="newlist" data-tab="piyasa">
       <div class="ph">
         <h2 id="h-nl">Yeni Listelemeler</h2>
         <span class="meta" id="nl-st"></span>
@@ -806,7 +934,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
       <div class="list"><div id="nl-rows"></div></div>
     </section>
 
-    <section class="panel" aria-labelledby="h-kr" id="karnesec">
+    <section class="panel" aria-labelledby="h-kr" id="karnesec" data-tab="arac">
       <div class="ph">
         <h2 id="h-kr">Alarm Karnesi</h2>
         <button class="link" type="button" id="kr-reset">Sıfırla</button>
@@ -818,9 +946,9 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
     </section>
   </main>
 
-  <aside class="alarms" id="alarms" aria-labelledby="h-al">
+  <aside class="alarms" id="alarms" aria-labelledby="h-al" aria-hidden="true">
     <div class="ah">
-      <h2 id="h-al">Alarmlar</h2>
+      <h2 id="h-al">Alarmlar</h2><button class="btn icon" id="alx" type="button" aria-label="Alarmları kapat">✕</button>
       <div class="acts">
         <button class="btn" id="snd" type="button">Sesi etkinleştir</button>
         <button class="btn" id="ntf" type="button">Masaüstü bildirimi</button>
@@ -903,8 +1031,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
     </div>
   </aside>
 </div>
-
-<button class="fab" id="fab" type="button" aria-label="Bölümlere git">☰ Bölümler</button>
+<div class="scrim" id="scrim" hidden></div>
 
 <dialog id="dlg" class="dlg" aria-labelledby="dlg-t">
   <div class="dh">
@@ -913,6 +1040,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
   </div>
   <div class="dbody">
     <div class="dtop" id="dlg-top"></div>
+    <div id="dlg-obv"></div>
     <div class="dgrid">
       <div class="dcol"><div class="lqh"><span>Grafik (15 dk)</span></div><div id="dlg-chart" class="dchart"></div></div>
       <div class="dcol"><div class="lqh"><span>Pump radarı</span></div><div id="dlg-rad" class="drad"></div><div class="lqh"><span>Göstergeler</span></div><dl id="dlg-m" class="dm"></dl></div>
@@ -926,6 +1054,7 @@ dialog.dlg::backdrop{background:rgba(5,10,20,.55)}
 </dialog>
 
 <script>__V7__</script>
+<script>__OBV__</script>
 <script>
 "use strict";
 const LISTS = __LISTS__;
@@ -1661,7 +1790,7 @@ function renderLog(newCount){
     const a=document.createElement("a"); a.className="li k-"+e.kind+(i<(newCount||0)?" new":""); a.target="_blank"; a.rel="noopener";
     const tm=document.createElement("time"); tm.textContent=timeStr(e.t);
     const lc=document.createElement("span"); lc.className="lc";
-    if(e.name){ a.href=e.url; lc.innerHTML=`<b></b><span class="tag">${e.key==="grp"?"TOPLU":String(e.key).startsWith("sig:")?"SİNYAL":String(e.key).startsWith("scan:")?"v7 TARAMA":String(e.key).startsWith("whale:")?"BALİNA":"PİYASA"}</span>`; lc.querySelector("b").textContent=e.name; }
+    if(e.name){ a.href=e.url; lc.innerHTML=`<b></b><span class="tag">${e.key==="grp"?"TOPLU":String(e.key).startsWith("sig:")?"SİNYAL":String(e.key).startsWith("scan:")?"v7 TARAMA":String(e.key).startsWith("whale:")?"BALİNA":String(e.key).startsWith("oxv:")?"OBV":"PİYASA"}</span>`; lc.querySelector("b").textContent=e.name; }
     else { const c=coins.get(e.key) || {sym:e.sym,m:e.m,base:split(e.sym)[0],quote:split(e.sym)[1]}; a.href=tvUrl(c);
       lc.innerHTML=`<b></b><span class="q">/${c.quote}</span><span class="tag${c.m==="f"?" v":""}">${c.m==="f"?"VADELİ":"SPOT"}</span>`; lc.querySelector("b").textContent=c.base; }
     if(!e.name && coins.has(e.key)) a.addEventListener("click",ev=>{ if(ev.ctrlKey||ev.metaKey||ev.shiftKey) return; ev.preventDefault(); openDetail(e.key); });
@@ -1734,7 +1863,7 @@ function notify(title, body){ try{ if("Notification" in window && Notification.p
 /* rozet ve sekme başlığı */
 const BASE_TITLE=document.title;
 function badge(){
-  const b=$("badge"); b.textContent=unread+" yeni alarm"; b.classList.toggle("show",unread>0);
+  const b=$("badge"); b.textContent=unread>99?"99+":String(unread); b.classList.toggle("show",unread>0);
   document.title = unread>0 ? `(${unread}) ${BASE_TITLE}` : BASE_TITLE;
 }
 function seen(){ if(document.visibilityState==="visible"){ unread=0; badge(); } }
@@ -2099,6 +2228,7 @@ function dlgRefresh(){
   }
   if(R && R.basis!=null) rows.push(["Vadeli ile spot farkı", pct(R.basis)]);
   $("dlg-m").innerHTML = rows.map(r=>`<dt>${r[0]}</dt><dd>${r[1]}</dd>`).join("");
+  if(typeof dlgObv==="function" && obReady) dlgObv();
   if(c.m==="f") drawLiqOn(c.sym, $("dlg-lqc"), $("dlg-lqs"), $("dlg-lqi"), 0.10);
   if(dlgBook) renderBookTo(dlgBook, $("dlg-ob"), $("dlg-obi"), c.price);
 }
@@ -2658,6 +2788,7 @@ function sgDetail(s,c,price,A){
     rows.push(["Sıkışma (BB genişliği sırası)", c.rank==null?"–":`%${c.rank}${c.sq?' <span class="txt up">sıkışık</span>':""}`]);
     rows.push(["Hacim (son mum / 20 ort.)", c.vrel==null?"–":`${nf1.format(c.vrel)}x`]);
     rows.push(["20 mum zirve · 10 mum dip", `${fmtP(c.donHi)} · ${fmtP(c.donLo)}`]);
+    if(typeof oxFind==="function" && obReady){ const od=oxFind(split(s.sym)[0]); if(od && od.comb) rows.push(["Hacim / OBV uyumu", `<span class="${od.comb.cls==="up"?"txt up":od.comb.cls==="down"?"txt down":""}">${od.comb.score>0?"+":""}${od.comb.score} · ${od.comb.label}</span>${od.comb.notes[0]?` <small>${od.comb.notes[0].t.split(":")[0]}</small>`:""}`]); }
     if(typeof whFlow!=="undefined"){ const wk=whFlow["f:"+s.sym]?"f:"+s.sym:"s:"+s.sym; if(whFlow[wk]){ const f=whNet(wk,3600000); if(f.cnt) rows.push(["Balina akışı (1 sa)", `<span class="${f.n>=0?"txt up":"txt down"}">${f.n>=0?"+":"−"}${whUsd(Math.abs(f.n))}</span> <small>alım ${whUsd(f.b)} · satım ${whUsd(f.a)}</small>`]); } }
     const cc=coins.get(s.m+":"+s.sym); if(cc && cc.rad) rows.push(["Pump radarı (panodaki)", `${cc.rad.sc}${cc.rad.stage?" · "+STAGE[cc.rad.stage]:""}`]);
   }
@@ -3099,7 +3230,7 @@ async function cloudHealth(){
   try{
     const r=await fetch(`https://api.github.com/repos/${GH.o}/${GH.r}/actions/workflows/alarm.yml/runs?per_page=1`);
     if(!r.ok) return; const d=await r.json(), w=d.workflow_runs&&d.workflow_runs[0];
-    if(w) cloudRun={t:Date.parse(w.updated_at||w.created_at), ok:w.conclusion==="success", st:w.status, url:w.html_url};
+    if(w) cloudRun={t:Date.parse(w.updated_at||w.created_at), start:Date.parse(w.run_started_at||w.created_at), ok:w.conclusion==="success", st:w.status, run:w.status!=="completed", url:w.html_url};
   }catch(e){}
   renderCloud();
 }
@@ -3114,10 +3245,12 @@ const ago = t => { const m=Math.round((Date.now()-t)/60000); return m<1?"az önc
 function renderCloud(){
   const box=$("cl-body"); if(!box) return;
   const st=$("cl-st"), warn=[];
-  if(cloudRun){ const late=Date.now()-cloudRun.t>50*60000;
-    st.innerHTML=`Bulut son çalışma: <b class="${cloudRun.ok&&!late?"txt up":"txt down"}">${ago(cloudRun.t)}${cloudRun.ok?"":" · hata"}</b>${cloud&&cloud.upd?` · veri ${ago(cloud.upd)}`:""}`;
-    if(late) warn.push(`Bulut alarmı ${ago(cloudRun.t)} çalıştı. GitHub bazen gecikir; 2 saatten uzun sürerse depoda Actions sekmesinden kontrol et.`);
-    if(!cloudRun.ok && cloudRun.st==="completed") warn.push(`Son çalışma hata verdi. <a href="${cloudRun.url}" target="_blank" rel="noopener">Ayrıntıyı gör</a>.`);
+  if(cloudRun){
+    if(cloudRun.run){ st.innerHTML=`Bulut: <b class="txt up">çalışıyor</b>${cloud&&cloud.upd?` · veri ${ago(cloud.upd)}`:""}`; }
+    else { const late=Date.now()-cloudRun.t>40*60000;
+      st.innerHTML=`Bulut son çalışma: <b class="${cloudRun.ok&&!late?"txt up":"txt down"}">${ago(cloudRun.t)}${cloudRun.ok?"":" · hata"}</b>${cloud&&cloud.upd?` · veri ${ago(cloud.upd)}`:""}`;
+      if(late) warn.push(`Bulut alarmı ${ago(cloudRun.t)} durdu. Normalde kendini yeniden başlatır; 1 saatten uzun sürerse depoda Actions sekmesinden kontrol et.`); }
+    if(!cloudRun.ok && cloudRun.st==="completed" && !cloudRun.run) warn.push(`Son çalışma hata verdi. <a href="${cloudRun.url}" target="_blank" rel="noopener">Ayrıntıyı gör</a>.`);
   } else st.textContent = cloud&&cloud.upd ? `Veri ${ago(cloud.upd)}` : "";
   if(cloud && cloud.tg===false) warn.push(`Telegram anahtarı depoya eklenmemiş, bu yüzden bulut alarmı mesaj gönderemiyor. Depoda <b>Settings → Secrets and variables → Actions</b> bölümüne <code>TELEGRAM_TOKEN</code> ve <code>TELEGRAM_CHAT</code> ekle.`);
   $("cl-warn").innerHTML=warn.map(w=>`<div class="warnbox">${w}</div>`).join("");
@@ -3175,6 +3308,12 @@ function todayItems(){
   if(cl24.length) it.push({c:"info", t:`Bulut son 24 saatte ${cl24.length} AL sinyali verdi: ${[...new Set(cl24.map(x=>split(x.sym)[0]))].slice(0,8).join(", ")}.`, go:"cloudsec"});
   if(typeof whSet!=="undefined"){ const wl=[...whSet.values()].map(k=>({k,...whNet(k,3600000)})).filter(x=>x.n>=whThr(x.k)*3).sort((a,b)=>b.n-a.n).slice(0,4);
     if(wl.length) it.push({c:"info", t:`Balinalar son 1 saatte net alıyor: ${wl.map(x=>split(x.k.slice(2))[0]+" +"+whUsd(x.n)).join(", ")}.`, go:"whalesec"}); }
+  if(obReady){ const strong=[...oxData.values()].filter(d=>d.comb && Math.abs(d.comb.score)>=50).sort((a,b)=>Math.abs(b.comb.score)-Math.abs(a.comb.score));
+    const mine=strong.filter(d=>{ const b=split(d.key.slice(2))[0]; return isFav(b) || signals.some(s=>s.status!=="closed" && split(s.sym)[0]===b); });
+    for(const d of mine.slice(0,3)){ const b=split(d.key.slice(2))[0]; it.push({c:d.comb.score>0?"up":"down", t:`${b}: ${d.comb.label} (puan ${d.comb.score>0?"+":""}${d.comb.score}). ${d.comb.notes[0]?d.comb.notes[0].t:obWhy(d)}`, go:"obsec", ox:d.key}); }
+    const others=strong.filter(d=>!mine.includes(d)), ub=others.filter(d=>d.comb.score>0).slice(0,5), db=others.filter(d=>d.comb.score<0).slice(0,5);
+    if(ub.length) it.push({c:"info", t:`Tarayıcıda güçlü alıcı baskısı: ${ub.map(d=>split(d.key.slice(2))[0]+" +"+d.comb.score).join(", ")}.`, go:"obsec"});
+    if(db.length) it.push({c:"info", t:`Tarayıcıda güçlü satıcı baskısı: ${db.map(d=>split(d.key.slice(2))[0]+" "+d.comb.score).join(", ")}.`, go:"obsec"}); }
   if(cloud && cloud.tg===false) it.push({c:"warn", t:"Bulut alarmı Telegram'a mesaj gönderemiyor: anahtar eklenmemiş.", go:"cloudsec"});
   return it;
 }
@@ -3182,30 +3321,60 @@ function renderToday(){
   const box=$("td-list"); if(!box) return;
   const it=todayItems(), ord={down:0,warn:1,up:2,info:3}; it.sort((a,b)=>ord[a.c]-ord[b.c]);
   $("td-n").textContent = it.filter(x=>x.c==="down"||x.c==="warn").length ? `${it.filter(x=>x.c==="down"||x.c==="warn").length} konu dikkat istiyor` : "";
-  box.innerHTML = it.length ? it.slice(0,12).map(x=>`<button class="tdi ${x.c}" type="button" data-go="${x.go}"${x.id?` data-id="${x.id}"`:""}><i></i><span>${x.t}</span></button>`).join("") : '<p class="mnote">Şu an dikkat isteyen bir şey yok. Yeni sinyal, stop yaklaşması ya da SAT olursa burada görünür.</p>';
+  box.innerHTML = it.length ? it.slice(0,12).map(x=>`<button class="tdi ${x.c}" type="button" data-go="${x.go}"${x.id?` data-id="${x.id}"`:""}${x.ox?` data-ox="${x.ox}"`:""}><i></i><span>${x.t}</span></button>`).join("") : '<p class="mnote">Şu an dikkat isteyen bir şey yok. Yeni sinyal, stop yaklaşması ya da SAT olursa burada görünür.</p>';
 }
-$("today").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(!b) return; if(b.dataset.id){ sgOpen.add(b.dataset.id); renderSignals(); } goSec(b.dataset.go); });
+$("today").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(!b) return; if(b.dataset.ox){ obGoto(b.dataset.ox); return; } if(b.dataset.id){ sgOpen.add(b.dataset.id); renderSignals(); } goSec(b.dataset.go); });
 
-/* ================= HIZLI GEÇİŞ, BÖLÜM GİZLEME, TEMA ================= */
-const SECS=[["today","Bugün"],["sigsec","Sinyallerim"],["cloudsec","Bulut"],["whalesec","Balina"],["btsec","Test"],["radar","Pump radarı"],["sec-rise","Yükselenler"],["sec-vol","Hacim"],["sec-fut","Vadeli"],["sec-rs","BTC'ye güç"],["possec","Pozisyonlar"],["macro","Ana piyasalar"],["liqsec","Likidasyon"],["newlist","Listelemeler"],["karnesec","Karne"],["regime","Piyasa havası"]];
-let hid=new Set(lsGet("yp-hide",[]));
-function goSec(id){ const el=$(id); if(!el) return; if(el.hidden){ hid.delete(id); applyHide(); } el.scrollIntoView({behavior:reduceMotion?"auto":"smooth", block:"start"}); }
-function applyHide(){ for(const [id] of SECS){ const el=$(id); if(el) el.hidden=hid.has(id); } lsSet("yp-hide",[...hid]); renderNav(); }
-function renderNav(){
-  $("qnav-l").innerHTML = SECS.filter(([id])=>!hid.has(id)).map(([id,l])=>`<button type="button" data-go="${id}">${l}</button>`).join("") + `<button type="button" data-go="alarms">Alarmlar</button>`;
-  $("qnav-m").innerHTML = SECS.map(([id,l])=>`<label class="chk"><input type="checkbox" data-sec="${id}"${hid.has(id)?"":" checked"}> ${l}</label>`).join("");
+/* ================= SEKMELER, ALARM ÇEKMECESİ, YARDIM, TEMA ================= */
+const TABS=["ozet","tarama","sinyal","balina","piyasa","arac"];
+let currentTab=null, obReady=false;
+function showTab(t, first){
+  if(!TABS.includes(t)) t="ozet";
+  const changed = t!==currentTab; currentTab=t;
+  document.querySelectorAll("main [data-tab]").forEach(el=>{ el.hidden=!el.dataset.tab.split(" ").includes(t); });
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-current", b.dataset.tab===t?"page":"false"));
+  lsSet("yp-tab",t);
+  try{ if(location.hash!=="#"+t) history.replaceState(null,"","#"+t); }catch(e){}
+  if(changed && !first) window.scrollTo({top:0});
+  window.dispatchEvent(new Event("resize"));
+  if(obReady && (t==="tarama" || t==="ozet")){ renderObv(); renderObTop(); }
 }
-$("qnav").addEventListener("click",e=>{ const b=e.target.closest("[data-go]"); if(b) goSec(b.dataset.go); });
-$("qnav-m").addEventListener("change",e=>{ const c=e.target.closest("[data-sec]"); if(!c) return; if(c.checked) hid.delete(c.dataset.sec); else hid.add(c.dataset.sec); applyHide(); });
-document.addEventListener("click",e=>{ const d=$("qnav-d"); if(d.open && !d.contains(e.target)) d.open=false; });
+function goSec(id){
+  if(id==="alarms"){ setAlarms(true); return; }
+  const el=$(id); if(!el) return;
+  const holder=el.closest("[data-tab]"); if(holder) showTab(holder.dataset.tab.split(" ")[0]);
+  setTimeout(()=>el.scrollIntoView({behavior:reduceMotion?"auto":"smooth", block:"start"}),30);
+}
+$("tabs").addEventListener("click",e=>{ const b=e.target.closest("button[data-tab]"); if(b) showTab(b.dataset.tab); });
+document.addEventListener("click",e=>{ const g=e.target.closest("[data-gotab]"); if(g) showTab(g.dataset.gotab); });
+window.addEventListener("hashchange",()=>{ const h=location.hash.slice(1); if(TABS.includes(h) && h!==currentTab) showTab(h); });
+function setAlarms(open){
+  const a=$("alarms"); a.classList.toggle("open",open); a.setAttribute("aria-hidden",open?"false":"true");
+  $("scrim").hidden=!open; $("albtn").setAttribute("aria-expanded",String(open));
+  if(open){ unread=0; badge(); setTimeout(()=>$("alx").focus(),50); } else $("albtn").focus();
+}
+$("albtn").addEventListener("click",()=>setAlarms(!$("alarms").classList.contains("open")));
+$("alx").addEventListener("click",()=>setAlarms(false));
+$("scrim").addEventListener("click",()=>setAlarms(false));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape" && $("alarms").classList.contains("open") && !$("dlg").open) setAlarms(false); });
+// açıklamalar "?" düğmesinin arkasında
+document.querySelectorAll(".ph").forEach(ph=>{
+  const h=ph.querySelector(".help"), h2=ph.querySelector("h2"); if(!h || !h2) return;
+  const b=document.createElement("button"); b.type="button"; b.className="hbtn"; b.textContent="?"; b.setAttribute("aria-label",h2.textContent+": açıklama"); b.setAttribute("aria-expanded","false");
+  b.addEventListener("click",()=>{ const o=ph.classList.toggle("showhelp"); b.setAttribute("aria-expanded",String(o)); });
+  h2.after(b);
+});
 let theme=lsGet("yp-theme","auto");
-function applyTheme(){ if(theme==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=theme; $("thbtn").textContent= theme==="auto"?"Tema: otomatik":theme==="dark"?"Tema: koyu":"Tema: açık"; }
+function applyTheme(){
+  if(theme==="auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=theme;
+  const b=$("thbtn"); b.textContent = theme==="auto"?"Tema: oto":theme==="dark"?"Tema: koyu":"Tema: açık"; b.title = theme==="auto"?"Tema: otomatik":theme==="dark"?"Tema: koyu":"Tema: açık";
+}
 $("thbtn").addEventListener("click",()=>{ theme= theme==="auto"?"dark":theme==="dark"?"light":"auto"; lsSet("yp-theme",theme); applyTheme(); if(typeof btDraw==="function") btDraw(); });
 applyTheme();
-$("fab").addEventListener("click",()=>{ window.scrollTo({top:0,behavior:reduceMotion?"auto":"smooth"}); });
+showTab((TABS.includes(location.hash.slice(1)) && location.hash.slice(1)) || lsGet("yp-tab","ozet"), true);
 
 function startUx(){
-  applyHide(); renderToday(); renderCloud();
+  renderToday(); renderCloud();
   cloudLoad(); setInterval(cloudLoad, 5*60000);
   cloudHealth(); setInterval(cloudHealth, 10*60000);
   setInterval(()=>{ cloudPrices().then(renderCloud); }, 60000); setTimeout(()=>cloudPrices().then(renderCloud), 6000);
@@ -3262,7 +3431,7 @@ function whFlush(k){
   const on = c.side==="buy" ? wh.aBuy : wh.aSell; if(!on) return;
   const ck=k+c.side; if(ev.x<3 && Date.now()-(whCool[ck]||0)<10*60000) return; whCool[ck]=Date.now();
   const co=coins.get(k), [b,q]=split(k.slice(2)), f=whNet(k,15*60000);
-  const msg=`${c.side==="buy"?"Yüklü ALIM":"Yüklü SATIM"}: ${whUsd(c.usd)} piyasa ${c.side==="buy"?"alımı":"satımı"} @ ${fmtP(ev.px)} (eşiğin ${nf1.format(ev.x)} katı). Son 15 dk büyük işlemler net ${f.n>=0?"+":"−"}${whUsd(Math.abs(f.n))}.`;
+  const msg=`${c.side==="buy"?"Yüklü ALIM":"Yüklü SATIM"}: ${whUsd(c.usd)} piyasa ${c.side==="buy"?"alımı":"satımı"} @ ${fmtP(ev.px)} (eşiğin ${nf1.format(ev.x)} katı). Son 15 dk büyük işlemler ${Math.abs(f.n)<1000?"dengede":`net ${f.n>=0?"+":"−"}${whUsd(Math.abs(f.n))}`}.`;
   addLog({t:Date.now(), key:"whale:"+k, name:`${b}/${q}${k[0]==="f"?" vadeli":""}`, url:tvUrl({sym:k.slice(2),m:k[0]}), msg, kind:c.side==="buy"?"up":"down"});
   beep(c.side==="buy"?"up":"down", true); notify(`${b} balina ${c.side==="buy"?"alımı":"satımı"}`, msg); renderLog(1);
 }
@@ -3290,7 +3459,7 @@ async function whWallScan(){
       }
       for(const key of Object.keys(map2)){
         if(seenNow.has(key)) continue; const o=map2[key]; delete map2[key]; if(o.n<2) continue;
-        const filled = o.side==="bid" ? (whLow[k]!=null && whLow[k]<=o.px*1.0008) : false;
+        const filled = o.side==="bid" ? (Math.abs(o.dist||0)>=0.15 && whLow[k]!=null && whLow[k]<=o.px*1.0008) : false;
         whWallEv.unshift({t:now, k, side:o.side, px:o.px, usd:o.usd, st: filled?"doldu":"çekildi", age:now-o.first}); whDirty=true;
         if(filled && o.side==="bid" && wh.aWall){ const [b,q]=split(sym), msg=`Alım emri GERÇEKLEŞTİ: ${fmtP(o.px)} seviyesindeki ${whUsd(o.usd)} alış duvarına satış geldi ve emir doldu. Fiyat şu an ${fmtP(whLast[k]||o.px)}.`;
           addLog({t:now, key:"whale:"+k, name:`${b}/${q}${m==="f"?" vadeli":""}`, url:tvUrl({sym,m}), msg, kind:"up"}); beep("up",true); notify(`${b} alım emri doldu`, msg); renderLog(1); }
@@ -3346,6 +3515,189 @@ function startWhale(){
   setInterval(renderWhale, 15000);
 }
 
+/* ================= HACİM VE OBV TARAYICISI ================= */
+const ob=Object.assign({n:40, filt:"all", sort:"abs", al:true, q:""}, lsGet("yp-oxv",{}));
+const oxData=new Map();
+let obBusy=false, obDone={}, obOpen=new Set(), obLastRun=0, obProg="";
+let obAl=lsGet("yp-obval",{});
+const obSave=()=>lsSet("yp-oxv",(({n,filt,sort,al})=>({n,filt,sort,al}))(ob));
+const OB_SYM={bull:"▲",hbull:"↗",acc:"◆",absorb:"◆",upvol:"↑",vbuy:"",bear:"▼",hbear:"↘",dist:"◇",pump:"⚠",dnvol:"↓",vsell:"",vmix:""};
+function obPick(){
+  // her coin tek satır: önce vadeli USDT, sonra spot USDT, yoksa diğer stabil çiftler
+  const best=c=>coins.get("f:"+c.base+"USDT")||coins.get("s:"+c.base+"USDT")||c;
+  const want=new Map(), add=c=>{ if(!c || !/(USDT|USDC|FDUSD)$/.test(c.sym)) return; const u=best(c); if(!want.has(u.base)) want.set(u.base,u.key); };
+  for(const s of signals) if(s.status!=="closed") add(coins.get(s.m+":"+s.sym)||coins.get("f:"+s.sym)||coins.get("s:"+s.sym));
+  for(const c of coins.values()) if(isFav(c.base)) add(c);
+  const prio=want.size, vol={};
+  for(const c of coins.values()) if(c.med5 && /(USDT|USDC|FDUSD)$/.test(c.sym)) vol[c.base]=(vol[c.base]||0)+c.med5*288;
+  Object.keys(vol).sort((a,b)=>vol[b]-vol[a]).forEach(b=>{ if(want.size>=prio+ob.n) return; const c=coins.get("f:"+b+"USDT")||coins.get("s:"+b+"USDT")||[...coins.values()].find(x=>x.base===b); add(c); });
+  return [...want.values()];
+}
+async function obFetch(key, T){
+  const lim = T.k==="W" ? 160 : 230;
+  const rows=await api(key[0],`/klines?symbol=${key.slice(2)}&interval=${T.iv}&limit=${lim}`);
+  return OBV.fromBinance(rows);
+}
+async function obScan(tfs){
+  if(obBusy || !coins.size) return; obBusy=true;
+  const keys=obPick(), keep=new Set(keys); for(const k of [...oxData.keys()]) if(!keep.has(k)) oxData.delete(k);
+  const T=OBV.TFS.filter(t=>tfs.includes(t.k)); let done=0;
+  try{
+    await pool(keys,4,async k=>{
+      const d=oxData.get(k)||{key:k, per:{}};
+      for(const t of T){ try{ const B=await obFetch(k,t); if(B.length>=40) d.per[t.k]=OBV.analyze(B,t.k); }catch(e){} }
+      d.comb=OBV.combine(d.per); d.t=Date.now(); oxData.set(k,d);
+      done++; obProg=`taranıyor ${done}/${keys.length}`; if(done%8===0){ renderObv(); }
+      obAlarm(d);
+    });
+    for(const t of T) obDone[t.k]=Math.floor((Date.now()-10000)/t.ms)*t.ms;
+  } finally { obBusy=false; obLastRun=Date.now(); obProg=""; }
+  renderObv(); renderObTop();
+}
+function obDue(){ const now=Date.now(); return OBV.TFS.filter(t=>{ const b=Math.floor((now-10000)/t.ms)*t.ms; return (obDone[t.k]||0)<b; }).map(t=>t.k); }
+function obTick(){ const d=obDue(); if(d.length) obScan(d); }
+function obAlarm(d){
+  if(!ob.al || !d.comb) return;
+  const k=d.key, c=coins.get(k), [b,q]=split(k.slice(2)), now=Date.now();
+  const sc=d.comb.score, prev=obAl[k]||{};
+  const strong = Math.abs(sc)>=50 ? Math.sign(sc) : 0;
+  const fresh=[]; for(const tf of ["240","D","W"]){ const r=d.per[tf]; if(!r) continue; for(const f of r.flags) if((f.k==="bull"||f.k==="bear") && f.t2) fresh.push({tf, f}); }
+  const important = isFav(c?c.base:b) || signals.some(s=>s.status!=="closed" && s.sym===k.slice(2));
+  let msg=null, kind="up";
+  if(strong && prev.s!==strong && now-(prev.t||0)>4*3600000){ msg=`${d.comb.label} (uyum puanı ${sc>0?"+":""}${sc}). ${d.comb.notes[0]?d.comb.notes[0].t:obWhy(d)}`; kind=strong>0?"up":"down"; }
+  else if(important){ for(const x of fresh){ const id=`${x.tf}|${x.f.k}|${x.f.t2}`; if(prev.div===id) continue; prev.div=id; msg=`${OBV.TFS.find(t=>t.k===x.tf).lbl} grafikte ${OBV.NAMES[x.f.k].toLowerCase()} oluştu. ${obExplain(x.f, d.per[x.tf])}`; kind=x.f.k==="bull"?"up":"down"; break; } }
+  obAl[k]={...prev, s:strong||(Math.abs(sc)<30?0:prev.s)};
+  if(msg){ obAl[k].t=now;
+    addLog({t:now, key:"oxv:"+k, name:`${b}/${q}${k[0]==="f"?" vadeli":""}`, url:tvUrl({sym:k.slice(2),m:k[0]}), msg, kind});
+    beep(kind, true); notify(`${b}: ${kind==="up"?"alıcı":"satıcı"} sinyali`, msg); renderLog(1); }
+  lsSet("yp-obval",obAl);
+}
+const obT=t=>new Date(t).toLocaleString("tr-TR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+function obExplain(f, r){
+  const p=x=>fmtP(x);
+  switch(f.k){
+    case "bull": return `Fiyat ${p(f.p1)} → ${p(f.p2)} ile daha düşük dip yaptı (${obT(f.t1)} → ${obT(f.t2)}), OBV ise daha yüksek dip yaptı. Düşüşte satış hacmi azalıyor, alıcılar dipte toplanıyor olabilir.`;
+    case "hbull": return `Fiyat daha yüksek dip yaptı (${p(f.p1)} → ${p(f.p2)}), OBV ise daha düşük. Yükseliş trendindeki geri çekilme sakin geçiyor; trend devamı işareti.`;
+    case "bear": return `Fiyat ${p(f.p1)} → ${p(f.p2)} ile daha yüksek tepe yaptı (${obT(f.t1)} → ${obT(f.t2)}), OBV ise daha düşük tepe yaptı. Yükseliş hacimle desteklenmiyor, satış baskısı artabilir.`;
+    case "hbear": return `Fiyat daha düşük tepe yaptı (${p(f.p1)} → ${p(f.p2)}), OBV ise daha yüksek. Düşüş trendindeki tepki alımı zayıf; trend devamı işareti.`;
+    case "acc": return `Son ${f.W} mumda fiyat %${nf1.format(Math.abs(f.pc))} ${f.pc>=0?"arttı":"düştü"} (neredeyse yatay), OBV ise hacmin %${Math.round(f.mO*100)}'i kadar yükseldi. Fiyat kıpırdamazken sessiz alım var.`;
+    case "dist": return `Son ${f.W} mumda fiyat yatay (%${nf1.format(f.pc)}), OBV ise hacmin %${Math.round(-f.mO*100)}'i kadar düştü. Fiyat tutulurken sessiz satış var.`;
+    case "pump": return `Son ${f.W} mumda fiyat %${nf1.format(f.pc)} yükseldi ama OBV düştü. Yükseliş hacimle desteklenmiyor; şişme ve sert geri dönüş riski.`;
+    case "absorb": return `Son ${f.W} mumda fiyat %${nf1.format(Math.abs(f.pc))} düştü ama OBV yükseldi. Düşüşte alıcılar satışı karşılıyor.`;
+    case "upvol": return `Son ${f.W} mumda fiyat %${nf1.format(f.pc)} yükseldi ve OBV de güçlü arttı: yükseliş hacimle destekli.`;
+    case "dnvol": return `Son ${f.W} mumda fiyat %${nf1.format(Math.abs(f.pc))} düştü ve OBV de güçlü düştü: düşüş hacimle destekli.`;
+    case "vbuy": case "vsell": case "vmix": { const v=r.vol; return `Son mumun hacmi normalin ${nf1.format(f.r)} katı${f.b!=null?`, alıcıların payı %${Math.round(f.b*100)}`:""}. ${f.k==="vbuy"?"Ani ve yüklü alım.":f.k==="vsell"?"Ani ve yüklü satış.":"Alım ve satım dengeli."}`; }
+  }
+  return "";
+}
+function obWhy(d){ const parts=[]; for(const t of OBV.TFS){ const r=d.per[t.k]; if(!r) continue; const f=r.flags.filter(x=>OBV.DIR[x.k]!==0).sort((a,b)=>b.s-a.s)[0]; if(f) parts.push(`${t.lbl}: ${OBV.SHORT[f.k]}`); } return parts.slice(0,3).join(" · "); }
+function obCell(r,lbl){
+  if(!r || !r.ok) return `<td class="oxc na" data-l="${lbl||""}">–</td>`;
+  const fl=r.flags.filter(f=>!["vmix"].includes(f.k)).sort((a,b)=>b.s-a.s).slice(0,2);
+  const tr = r.trend>0?'<i class="oxtr up" title="OBV yükselişte">↑</i>':r.trend<0?'<i class="oxtr down" title="OBV düşüşte">↓</i>':'<i class="oxtr" title="OBV yatay">→</i>';
+  const bad = fl.map(f=>{ const d=OBV.DIR[f.k]; const txt = f.k==="vbuy"||f.k==="vsell" ? `${nf1.format(f.r)}x ${f.k==="vbuy"?"alım":"satış"}` : `${OB_SYM[f.k]} ${OBV.SHORT[f.k]}`;
+    return `<span class="oxb ${d>0?"up":d<0?"down":""}${f.s>=0.75?" str":""}">${txt}</span>`; }).join("");
+  return `<td class="oxc" data-l="${lbl||""}">${tr}${bad}</td>`;
+}
+function obVolBest(d){ let best=null; for(const t of OBV.TFS){ const r=d.per[t.k]; if(!r||!r.vol) continue; const v=r.vol, x=Math.max(v.r1,v.r3); if(!best || x>best.x) best={x, tf:t.lbl, b: v.r1>=v.r3?v.buy1:v.buy3}; } return best; }
+function obMatch(d){
+  const all=Object.values(d.per).flatMap(r=>r.flags||[]);
+  switch(ob.filt){
+    case "bull": return all.some(f=>f.k==="bull"||f.k==="hbull");
+    case "bear": return all.some(f=>f.k==="bear"||f.k==="hbear");
+    case "acc": return all.some(f=>f.k==="acc"||f.k==="absorb");
+    case "pump": return all.some(f=>f.k==="pump"||f.k==="dist");
+    case "vol": return all.some(f=>f.k==="vbuy"||f.k==="vsell"||f.k==="vmix");
+  }
+  return true;
+}
+function renderObv(){
+  const body=$("ob-body"); if(!body) return;
+  document.querySelectorAll("#ob-filt button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===ob.filt));
+  $("ob-st").textContent = obProg || (obLastRun ? `${oxData.size} coin · son tarama ${timeStr(obLastRun).slice(0,5)}` : "hazırlanıyor…");
+  const q=ob.q.trim().toUpperCase();
+  let rows=[...oxData.values()].filter(d=>d.comb && obMatch(d) && (!q || d.key.slice(2).includes(q)));
+  const vb=d=>{ const v=obVolBest(d); return v?v.x:0; };
+  rows.sort((a,b)=> ob.sort==="bull" ? b.comb.score-a.comb.score : ob.sort==="bear" ? a.comb.score-b.comb.score : ob.sort==="vol" ? vb(b)-vb(a) : Math.abs(b.comb.score)-Math.abs(a.comb.score));
+  if(!rows.length){ body.innerHTML=`<tr><td colspan="8" class="oxempty">${oxData.size?"Bu filtreye uyan coin yok.":"Veriler yükleniyor. İlk tarama yaklaşık bir dakika sürer."}</td></tr>`; return; }
+  body.innerHTML=rows.slice(0,120).map(d=>{
+    const c=coins.get(d.key), [b,q2]=split(d.key.slice(2)), ch=c?coinChg(c):null, v=obVolBest(d), sc=d.comb.score, open=obOpen.has(d.key);
+    const volTxt = v && v.x>=1.5 ? `<b class="${v.b!=null&&v.b>=0.58?"txt up":v.b!=null&&v.b<=0.42?"txt down":""}">${nf1.format(v.x)}x</b><small>${v.tf}${v.b!=null?` · alım %${Math.round(v.b*100)}`:""}</small>` : '<span class="mute">normal</span>';
+    return `<tr class="oxr${open?" open":""}" data-ob="${d.key}" tabindex="0"><td><div class="oxn"><b>${b}</b><span class="q">/${q2}</span>${d.key[0]==="f"?'<span class="tag v">V</span>':""}</div><small class="oxp">${c&&c.price?fmtP(c.price):""}${ch!=null?` <span class="${ch>=0?"txt up":"txt down"}">${pct(ch)}</span>`:""}</small></td>
+      ${OBV.TFS.map(t=>obCell(d.per[t.k],t.lbl)).join("")}
+      <td class="oxv">${volTxt}</td>
+      <td class="oxs"><div class="oxsc ${d.comb.cls}"><b>${sc>0?"+":""}${sc}</b><span class="oxbar"><i style="${sc>=0?`left:50%;width:${sc/2}%`:`right:50%;width:${-sc/2}%`}"></i></span></div><small>${d.comb.label}</small></td></tr>`
+      + (open ? `<tr class="oxd"><td colspan="8">${obDetail(d)}</td></tr>` : "");
+  }).join("");
+}
+function coinChg(c){ try{ if(c.open24 && c.price) return (c.price/c.open24-1)*100; if(c.chg24!=null) return c.chg24; }catch(e){} return null; }
+function obDetail(d){
+  const notes=d.comb.notes.map(n=>`<li class="${n.c}">${n.t}</li>`).join("");
+  const lines=OBV.TFS.map(t=>{ const r=d.per[t.k]; if(!r||!r.ok) return `<div class="oxdl"><b>${t.lbl}</b><span class="mute">Yeterli veri yok.</span></div>`;
+    const fl=r.flags.slice().sort((a,b)=>b.s-a.s);
+    const tr=r.trend>0?"OBV yükselişte":r.trend<0?"OBV düşüşte":"OBV yatay";
+    return `<div class="oxdl"><b>${t.lbl}</b><div>${fl.length? fl.map(f=>`<p><span class="oxb ${OBV.DIR[f.k]>0?"up":OBV.DIR[f.k]<0?"down":""}">${OB_SYM[f.k]||""} ${OBV.NAMES[f.k]}</span> ${obExplain(f,r)}</p>`).join("") : `<p class="mute">Belirgin bir işaret yok. ${tr}.</p>`}</div></div>`; }).join("");
+  return `<div class="oxdet">${notes?`<ul class="oxnotes">${notes}</ul>`:""}${lines}
+    <div class="oxdact"><button class="btn" type="button" data-oxdet="${d.key}">Coin detayı</button><a class="btn" href="${tvUrl({sym:d.key.slice(2),m:d.key[0]})}" target="_blank" rel="noopener">TradingView</a></div>
+    <p class="sgleg">Dip ve tepeler, OBV'nin dönüş noktalarından 3 mum sonra kesinleşir. Uyumsuzluk fiyat o dibin altına kapatırsa geçersiz sayılır. Bunlar ihtimal gösterir, tek başına al-sat sinyali değildir.</p></div>`;
+}
+function renderObTop(){
+  const bb=$("ot-bull"); if(!bb) return;
+  const all=[...oxData.values()].filter(d=>d.comb);
+  $("ot-st").textContent = obLastRun ? `${all.length} coin tarandı · ${timeStr(obLastRun).slice(0,5)}` : "tarama sürüyor…";
+  const row=d=>{ const [b]=split(d.key.slice(2)), sc=d.comb.score; return `<button class="otr" type="button" data-ob-go="${d.key}"><b>${b}</b><span class="txt ${sc>=0?"up":"down"}">${sc>0?"+":""}${sc}</span><small>${(d.comb.notes[0]&&d.comb.notes[0].t.split(":")[0]) || obWhy(d) || d.comb.label}</small></button>`; };
+  const bull=all.filter(d=>d.comb.score>=15).sort((a,b)=>b.comb.score-a.comb.score).slice(0,6);
+  const bear=all.filter(d=>d.comb.score<=-15).sort((a,b)=>a.comb.score-b.comb.score).slice(0,6);
+  const vol=all.map(d=>({d,v:obVolBest(d)})).filter(x=>x.v && x.v.x>=2.5).sort((a,b)=>b.v.x-a.v.x).slice(0,6);
+  bb.innerHTML = bull.length ? bull.map(row).join("") : '<p class="mnote">Şu an belirgin alıcı baskısı olan coin yok.</p>';
+  $("ot-bear").innerHTML = bear.length ? bear.map(row).join("") : '<p class="mnote">Şu an belirgin satıcı baskısı olan coin yok.</p>';
+  $("ot-vol").innerHTML = vol.length ? vol.map(({d,v})=>{ const [b]=split(d.key.slice(2)); return `<button class="otr" type="button" data-ob-go="${d.key}"><b>${b}</b><span class="${v.b!=null&&v.b>=0.58?"txt up":v.b!=null&&v.b<=0.42?"txt down":""}">${nf1.format(v.x)}x</span><small>${v.tf} mumu${v.b!=null?` · alıcı payı %${Math.round(v.b*100)}`:""}</small></button>`; }).join("") : '<p class="mnote">Son kapanan mumlarda olağan dışı hacim yok.</p>';
+}
+function obGoto(k){ obOpen.add(k); ob.filt="all"; ob.q=""; $("ob-q").value=""; renderObv(); showTab("tarama"); setTimeout(()=>{ const tr=document.querySelector(`tr[data-ob="${CSS.escape(k)}"]`); if(tr) tr.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"center"}); },60); }
+$("obsec").addEventListener("click",e=>{
+  const f=e.target.closest("#ob-filt button"); if(f){ ob.filt=f.dataset.v; obSave(); renderObv(); return; }
+  const dd=e.target.closest("[data-oxdet]"); if(dd){ const k=dd.dataset.oxdet; if(coins.has(k)) openDetail(k); return; }
+  if(e.target.closest(".oxd a")) return;
+  const tr=e.target.closest("tr.oxr"); if(tr){ const k=tr.dataset.ob; if(obOpen.has(k)) obOpen.delete(k); else obOpen.add(k); renderObv(); }
+});
+$("obsec").addEventListener("keydown",e=>{ if(e.key==="Enter"){ const tr=e.target.closest("tr.oxr"); if(tr){ e.preventDefault(); tr.click(); } } });
+$("obsec").addEventListener("change",e=>{ const id=e.target.id;
+  if(id==="ob-n"){ ob.n=+e.target.value; obSave(); obDone={}; obTick(); } else if(id==="ob-sort"){ ob.sort=e.target.value; obSave(); renderObv(); } else if(id==="ob-al"){ ob.al=e.target.checked; obSave(); } });
+$("ob-q").addEventListener("input",e=>{ ob.q=e.target.value; renderObv(); });
+$("obtop").addEventListener("click",e=>{ const b=e.target.closest("[data-ob-go]"); if(b) obGoto(b.dataset.obGo); });
+function startObv(){
+  obReady=true;
+  $("ob-n").value=String(ob.n); $("ob-sort").value=ob.sort; $("ob-al").checked=ob.al;
+  renderObv(); renderObTop();
+  const go=()=>{ if(coins.size>50) obTick(); else setTimeout(go,3000); }; setTimeout(go,5000);
+  setInterval(obTick, 30000);
+  setInterval(()=>{ if(currentTab==="tarama") renderObv(); }, 20000);
+}
+/* tek coin anında tarama (detay penceresi için) */
+const oxPending=new Set();
+async function obScanOne(key){
+  if(oxPending.has(key)) return; oxPending.add(key);
+  try{ const d=oxData.get(key)||{key, per:{}, extra:true};
+    for(const t of OBV.TFS){ try{ const B=await obFetch(key,t); if(B.length>=40) d.per[t.k]=OBV.analyze(B,t.k); }catch(e){} }
+    d.comb=OBV.combine(d.per); d.t=Date.now(); oxData.set(key,d); }
+  finally{ oxPending.delete(key); }
+  dlgObv(); renderObv(); renderObTop();
+}
+function oxFind(base){ return oxData.get("f:"+base+"USDT")||oxData.get("s:"+base+"USDT")||[...oxData.values()].find(d=>split(d.key.slice(2))[0]===base); }
+function dlgObv(){
+  const box=$("dlg-obv"); if(!box || !dlgKey) return;
+  const c=coins.get(dlgKey); if(!c) return;
+  const d=oxFind(c.base);
+  if(!d || !d.comb){ box.innerHTML=`<div class="dobv"><span class="mnote">Hacim ve OBV analizi hazırlanıyor…</span></div>`; obScanOne(coins.get("f:"+c.base+"USDT")?"f:"+c.base+"USDT":dlgKey); return; }
+  const sc=d.comb.score;
+  box.innerHTML=`<div class="dobv"><div class="dobvh"><b>Hacim ve OBV</b><span class="oxsc ${d.comb.cls}"><b>${sc>0?"+":""}${sc}</b><span class="oxbar"><i style="${sc>=0?`left:50%;width:${sc/2}%`:`right:50%;width:${-sc/2}%`}"></i></span></span><span class="mnote">${d.comb.label}</span><button class="link" type="button" data-oxgo="${d.key}">Tarayıcıda aç →</button></div>
+    <div class="dobvg">${OBV.TFS.map(t=>{ const r=d.per[t.k]; if(!r||!r.ok) return `<div><small>${t.lbl}</small><span class="mute">–</span></div>`;
+      const fl=r.flags.filter(f=>f.k!=="vmix").sort((a,b)=>b.s-a.s).slice(0,2);
+      return `<div><small>${t.lbl} ${r.trend>0?'<i class="oxtr up">↑</i>':r.trend<0?'<i class="oxtr down">↓</i>':''}</small>${fl.map(f=>{ const dr=OBV.DIR[f.k]; return `<span class="oxb ${dr>0?"up":dr<0?"down":""}">${f.k==="vbuy"||f.k==="vsell"?`${nf1.format(f.r)}x ${f.k==="vbuy"?"alım":"satış"}`:`${OB_SYM[f.k]||""} ${OBV.SHORT[f.k]}`}</span>`; }).join("")||'<span class="mute">sakin</span>'}</div>`; }).join("")}</div>
+    ${d.comb.notes[0]?`<p class="dobvn">${d.comb.notes[0].t}</p>`:""}</div>`;
+}
+document.addEventListener("click",e=>{ const b=e.target.closest("[data-oxgo]"); if(b){ const k=b.dataset.oxgo; if($("dlg").open) $("dlg").close(); obGoto(k); } });
+
 /* ---------- başlat ---------- */
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hdr",$("hdr").offsetHeight+"px")).observe($("hdr"));
 renderRules(); renderLog(); sndUI(); ntfUI(); badge();
@@ -3365,7 +3717,7 @@ setInterval(posTick, 3000);
 setInterval(karneTick, 60000); setTimeout(karneTick, 20000);
 setTimeout(()=>{ listingsLoop(); setInterval(listingsLoop, 30*60000); }, 15000);
 setInterval(dlgRefresh, 2000); setInterval(loadDlgBook, 3000);
-setTimeout(startSignals, 1200); setTimeout(startV7, 1500); setTimeout(startUx, 1700); setTimeout(startWhale, 2500);
+setTimeout(startSignals, 1200); setTimeout(startV7, 1500); setTimeout(startUx, 1700); setTimeout(startWhale, 2500); setTimeout(startObv, 2000);
 async function wake(){ try{ if("wakeLock" in navigator && document.visibilityState==="visible") await navigator.wakeLock.request("screen"); }catch(e){} }
 wake(); document.addEventListener("visibilitychange",wake);
 </script>
