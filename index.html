@@ -3929,10 +3929,10 @@ function obExplain(f, r){
   }
   return "";
 }
-function obWhy(d){ const parts=[]; for(const t of OBV.TFS){ const r=d.per[t.k]; if(!r) continue; const f=r.flags.filter(x=>OBV.DIR[x.k]!==0).sort((a,b)=>b.s-a.s)[0]; if(f) parts.push(`${t.lbl}: ${OBV.SHORT[f.k]}`); } return parts.slice(0,3).join(" · "); }
+function obWhy(d){ const parts=[]; for(const t of OBV.TFS){ const r=d.per[t.k]; if(!r) continue; const f=r.flags.filter(x=>OBV.DIR[x.k]!==0 && x.k!=="upvol" && x.k!=="dnvol").sort((a,b)=>b.s-a.s)[0]; if(f) parts.push(`${t.lbl}: ${OBV.SHORT[f.k]}`); } return parts.slice(0,3).join(" · "); }
 function obCell(r,lbl){
   if(!r || !r.ok) return `<td class="oxc na" data-l="${lbl||""}">–</td>`;
-  const imp=f=>Math.abs(OBV.WEIGHT[f.k]||0)*f.s, fl=r.flags.filter(f=>!["vmix"].includes(f.k)).sort((a,b)=>imp(b)-imp(a)).slice(0,2);
+  const imp=f=>Math.abs(OBV.WEIGHT[f.k]||0)*f.s, fl=r.flags.filter(f=>!["vmix","upvol","dnvol"].includes(f.k)).sort((a,b)=>imp(b)-imp(a)).slice(0,2);
   const tr = r.trend>0?'<i class="oxtr up" title="OBV yükselişte">↑</i>':r.trend<0?'<i class="oxtr down" title="OBV düşüşte">↓</i>':'<i class="oxtr" title="OBV yatay">→</i>';
   const bad = fl.map(f=>{ const d=OBV.DIR[f.k]; const txt = f.k==="vbuy"||f.k==="vsell" ? `${nf1.format(f.r)}x ${f.k==="vbuy"?"alım":"satış"}` : `${OB_SYM[f.k]} ${OBV.SHORT[f.k]}`;
     return `<span class="oxb ${d>0?"up":d<0?"down":""}${f.s>=0.75?" str":""}">${txt}</span>`; }).join("");
@@ -4031,7 +4031,7 @@ function dlgObv(){
   const sc=d.comb.score;
   box.innerHTML=`<div class="dobv"><div class="dobvh"><b>Hacim ve OBV</b><span class="oxsc ${d.comb.cls}"><b>${sc>0?"+":""}${sc}</b><span class="oxbar"><i style="${sc>=0?`left:50%;width:${sc/2}%`:`right:50%;width:${-sc/2}%`}"></i></span></span><span class="mnote">${d.comb.label}</span><button class="link" type="button" data-oxgo="${d.key}">Tarayıcıda aç →</button></div>
     <div class="dobvg">${OBV.TFS.map(t=>{ const r=d.per[t.k]; if(!r||!r.ok) return `<div><small>${t.lbl}</small><span class="mute">–</span></div>`;
-      const fl=r.flags.filter(f=>f.k!=="vmix").sort((a,b)=>b.s-a.s).slice(0,2);
+      const fl=r.flags.filter(f=>!["vmix","upvol","dnvol"].includes(f.k)).sort((a,b)=>b.s-a.s).slice(0,2);
       return `<div><small>${t.lbl} ${r.trend>0?'<i class="oxtr up">↑</i>':r.trend<0?'<i class="oxtr down">↓</i>':''}</small>${fl.map(f=>{ const dr=OBV.DIR[f.k]; return `<span class="oxb ${dr>0?"up":dr<0?"down":""}">${f.k==="vbuy"||f.k==="vsell"?`${nf1.format(f.r)}x ${f.k==="vbuy"?"alım":"satış"}`:`${OB_SYM[f.k]||""} ${OBV.SHORT[f.k]}`}</span>`; }).join("")||'<span class="mute">sakin</span>'}</div>`; }).join("")}</div>
     ${d.comb.notes[0]?`<p class="dobvn">${d.comb.notes[0].t}</p>`:""}</div>`;
 }
