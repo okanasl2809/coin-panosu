@@ -9,6 +9,8 @@ Bilgisayarda, tablette ve telefonda aynı linkle açılır. Telefonda ve tablett
 ## Panoda neler var
 Pano 6 sekmeden oluşur (telefonda alttaki çubukta):
 - **Özet:** Piyasa havası, "Bugün dikkat et" ve tarayıcının öne çıkardığı coinler (alıcılar güçlü, satıcılar güçlü, hacim patlamaları).
+- **Özet → Güçlü adaylar:** AlphaTrend/SuperTrend, OBV, hacim, üst zaman dilimleri ve BTC durumunu birleştiren güven puanı (0-100).
+- **Araçlar → Sinyal Karnesi:** çift AL sinyallerinin geçmişteki sonucu (OBV teyitli / teyitsiz ayrı) ve yeni sinyallerin 1, 3, 7 gün sonraki sonucu.
 - **Tarayıcı:** AlphaTrend + SuperTrend tablosu (Kıvanç Özbilgiç'in göstergeleri, orijinal ayarlar, TradingView ile birebir doğrulandı): 1 sa, 4 sa, günlük ve haftalıkta son sinyal, kaç mum önce geldiği, ikisinin birlikte AL/SAT durumu, üst zaman dilimiyle uyum ve bu coinde geçmiş sonuçları. Hacim ve OBV tarayıcısı. Her coin için 15 dk, 1 sa, 4 sa, günlük ve haftalık grafikte boğa ve ayı uyumsuzluğu, gizli uyumsuzluk, birikme, dağıtım, şişme ve hacim patlaması (alıcı payıyla). Zaman dilimlerini birlikte değerlendiren uyum puanı (−100 / +100) ve açıklamalı notlar. Ayrıca Pump Radarı ve yükselen, hacim, vadeli, BTC'ye göre güç listeleri.
 - **Sinyallerim:** TradingView v7 alarmlarını yapıştır ya da otomatik taramaya bırak; v7 kurallarıyla canlı izlenir. Bulutun açık pozisyonları ve son sinyalleri de burada.
 - **Balina:** Yüklü alım ve satımlar, balina net akışı, emir defterindeki büyük emirler, likidasyon haritası.

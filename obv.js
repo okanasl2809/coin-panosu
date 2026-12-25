@@ -173,7 +173,7 @@ function tradeStats(B, buy, sell, from){
   return {n, win: n? win/n*100 : null, avg: n? tr.reduce((a,t)=>a+t.pnl,0)/n : null, open};
 }
 function lastIdx(arr){ for(let i=arr.length-1;i>=0;i--) if(arr[i]) return i; return null; }
-function kivanc(B){
+function kivanc(B, H){
   const N=B.length; if(N<40) return null;
   const st=superTrendK(B), at=alphaTrend(B), last=N-1;
   const atB=lastIdx(at.buy), atS=lastIdx(at.sell);
@@ -191,10 +191,32 @@ function kivanc(B){
     both: both[last], bothAgo: (()=>{ let n=0; for(let i=last;i>0 && both[i-1]===both[last];i--) n++; return n; })(),
     get bothFresh(){ return this.both!==0 && this.bothAgo<=1 ? this.both : 0; },
     stats:{ at:tradeStats(B,at.buy,at.sell,W), st:tradeStats(B,st.buy,st.sell,W), both:tradeStats(B,bBuy,bSell,W), bars:N-W },
+    ev: H ? kEvents(B, bBuy, H) : [],
     close:B[last].c, t:B[last].ct
   };
 }
+/* geçmiş çift AL olayları: her olaydan H[j] mum sonra getiri (%) ve OBV teyidi */
+function kEvents(B, bBuy, H){
+  const N=B.length, O=obvSeries(B), out=[];
+  for(let i=30;i<N;i++){ if(!bBuy[i]) continue;
+    let vs=0; for(let j=i-19;j<=i;j++) vs+=B[j].v;
+    const ob = vs>0 ? slope(O,i-19,i)*19/vs : 0;              // son 20 mumda OBV değişimi / toplam hacim
+    const ret = H.map(h=> i+h<N ? (B[i+h].c/B[i].c-1)*100 : null);
+    let dd=0; for(let j=i+1;j<=Math.min(N-1,i+H[H.length-1]);j++) dd=Math.min(dd,(B[j].l/B[i].c-1)*100);
+    out.push({t:B[i].ct, p:B[i].c, ob, ret, dd});
+  }
+  return out;
+}
+/* oluşmakta olan (kapanmamış) mum: şimdiye kadarki hacim, tahmini tam hacim / normal hacim, alıcı payı */
+function partial(rows, now){
+  now=now||Date.now(); if(!rows || rows.length<10) return null;
+  const r=rows[rows.length-1], t=+r[0], ct=+r[6]; if(ct<now) return null;
+  const frac=Math.max(0.0001,Math.min(1,(now-t)/(ct-t+1))), v=+r[5], tb=+r[9];
+  const prev=rows.slice(-21,-1).map(x=>+x[5]).filter(x=>x>0), med=median(prev); if(!med) return null;
+  const c=+r[4], o=+r[1];
+  return {frac, v, proj:v/frac, r:(v/frac)/med, sofar:v/med, b: v>0? tb/v : null, chg:(c/o-1)*100};
+}
 
-const OBV={TFS,P,WEIGHT,kivanc,superTrendK,alphaTrend,mfiN,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
+const OBV={TFS,P,WEIGHT,kivanc,partial,superTrendK,alphaTrend,mfiN,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
 if(typeof module!=="undefined" && module.exports) module.exports=OBV; else root.OBV=OBV;
 })(typeof globalThis!=="undefined"?globalThis:this);
