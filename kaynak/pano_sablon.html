@@ -573,6 +573,14 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
 .oxempty{text-align:center!important;color:var(--muted);padding:24px!important;font-family:var(--sans)!important}
 .oxlegend{display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;margin:0;padding:8px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
 @media (max-width:1000px){ .tabs button i{display:none} .tabs button{padding:7px 9px} #stat{display:none} }
+@media (max-width:1100px){
+  body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--panel);border-top:1px solid var(--line);justify-content:space-around;gap:0;padding:4px max(4px,env(safe-area-inset-left,0px)) max(6px,env(safe-area-inset-bottom,0px))}
+  .tabs button{flex:1;flex-direction:column;gap:2px;padding:6px 2px;font-size:12px;justify-content:center;text-align:center;border-radius:6px}
+  .tabs button i{display:block;font-size:19px;opacity:1}
+  .tabs button[aria-current="page"]{box-shadow:none;background:none}
+  #hdr{justify-content:space-between}
+}
 @media (max-width:760px){
   body{padding-bottom:calc(70px + env(safe-area-inset-bottom,0px))}
   h1{font-size:16px}
@@ -667,6 +675,12 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
 .skt tr.skhd th:first-child{color:var(--text,inherit);font-size:12px}
 @media (max-width:700px){ .adl{grid-template-columns:1fr} .adr{border-right:0} }
 
+.instdlg{max-width:420px;width:calc(100% - 32px);border:1px solid var(--line);border-radius:12px;padding:18px 20px;background:var(--panel,var(--bg));color:inherit}
+.instdlg::backdrop{background:rgba(0,0,0,.45)}
+.instdlg h2{margin:0 0 10px;font-size:17px} .instdlg ol{margin:0 0 12px;padding-left:20px;line-height:1.6} .instdlg form{text-align:right;margin-top:12px}
+.btn.inst{background:var(--accent);color:#fff;border-color:var(--accent)}
+#hdr .btn,#hdr .regchip{white-space:nowrap}
+@media (display-mode: standalone){ #instbtn{display:none!important} }
 </style>
 </head>
 <body>
@@ -684,6 +698,7 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
     <div class="status">
       <button class="regchip" id="regchip" type="button" hidden>Piyasa havası</button>
       <span class="live" title="Bağlantı durumu"><span class="dot" id="dot"></span><span id="stat">Bağlanıyor…</span><span id="prog"></span></span>
+      <button class="btn inst" id="instbtn" type="button" hidden title="Ana ekrana uygulama olarak ekle">Yükle</button>
       <button class="btn" id="thbtn" type="button">Tema</button>
       <button class="btn albtn" id="albtn" type="button" aria-controls="alarms" aria-expanded="false">Alarmlar<span class="badge" id="badge"></span></button>
     </div>
@@ -4038,6 +4053,26 @@ function skInit(){
 }
 
 
+/* ---------- uygulama olarak yükleme ---------- */
+let instEvt=null;
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches || navigator.standalone===true;
+if("serviceWorker" in navigator && location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
+window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); instEvt=e; if(!isStandalone()) $("instbtn").hidden=false; });
+window.addEventListener("appinstalled",()=>{ instEvt=null; $("instbtn").hidden=true; });
+function instSteps(){
+  const ua=navigator.userAgent, ios=/iPad|iPhone|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>0);
+  const samsung=/SamsungBrowser/.test(ua), android=/Android/.test(ua);
+  if(ios) return `<ol><li>Bu sayfayı <b>Safari</b>'de aç (Chrome'da da olur: sağ üstteki paylaş simgesi).</li><li>Üstteki <b>Paylaş</b> simgesine dokun (yukarı ok çıkan kare).</li><li>Aşağı kaydırıp <b>Ana Ekrana Ekle</b>'ye dokun.</li><li>Sağ üstte <b>Ekle</b>'ye dokun.</li></ol>`;
+  if(samsung) return `<ol><li>Alttaki <b>☰ menü</b> düğmesine dokun.</li><li><b>Sayfayı ekle</b> → <b>Ana ekran</b>'ı seç.</li><li><b>Ekle</b>'ye dokun.</li></ol>`;
+  if(android) return `<ol><li>Chrome'da sağ üstteki <b>⋮</b> menüsüne dokun.</li><li><b>Uygulamayı yükle</b> ya da <b>Ana ekrana ekle</b>'yi seç.</li><li><b>Yükle</b>'ye dokun.</li></ol>`;
+  return `<ol><li>Chrome veya Edge'de adres çubuğunun sağındaki <b>yükle</b> simgesine (ekran ve ok) tıkla.</li><li>Ya da menüden <b>Uygulamayı yükle</b>'yi seç.</li></ol>`;
+}
+$("instbtn").addEventListener("click",async ()=>{
+  if(instEvt){ instEvt.prompt(); const r=await instEvt.userChoice.catch(()=>null); if(r && r.outcome==="accepted"){ $("instbtn").hidden=true; } instEvt=null; return; }
+  $("inst-steps").innerHTML=instSteps(); $("instdlg").showModal();
+});
+if(!isStandalone()){ const ua=navigator.userAgent; if(/iPad|iPhone|iPod|Android/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>0)) $("instbtn").hidden=false; }
+
 /* ---------- başlat ---------- */
 new ResizeObserver(()=>document.documentElement.style.setProperty("--hdr",$("hdr").offsetHeight+"px")).observe($("hdr"));
 renderRules(); renderLog(); sndUI(); ntfUI(); badge();
@@ -4061,5 +4096,11 @@ setTimeout(startSignals, 1200); setTimeout(startV7, 1500); setTimeout(startUx, 1
 async function wake(){ try{ if("wakeLock" in navigator && document.visibilityState==="visible") await navigator.wakeLock.request("screen"); }catch(e){} }
 wake(); document.addEventListener("visibilitychange",wake);
 </script>
+<dialog id="instdlg" class="instdlg" aria-labelledby="h-inst">
+  <h2 id="h-inst">Ana ekrana ekle</h2>
+  <div id="inst-steps"></div>
+  <p class="mnote">Eklendikten sonra ana ekrandaki <b>Pano</b> simgesine dokununca tarayıcı çubukları olmadan, uygulama gibi tam ekran açılır. Güncellemeler kendiliğinden gelir, tekrar yüklemen gerekmez.</p>
+  <form method="dialog"><button class="btn">Tamam</button></form>
+</dialog>
 </body>
 </html>
