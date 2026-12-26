@@ -1821,7 +1821,8 @@ function drawLiqOn(sym, cv, sumEl, infoEl, R){
     : "<div>Bu aralıkta tahmini likidasyon seviyesi bulunamadı.</div>";
 }
 
-async function loadBook(){
+async function loadBook(force){
+  if(!force && (document.hidden || currentTab!=="balina")) return;   // emir defteri yalnızca Balina sekmesi açıkken (Binance limiti)
   const sym=lqSym;
   try{ const d=await api("f",`/depth?symbol=${sym}&limit=500`); if(d && d.bids && sym===lqSym){ obData={sym, bids:d.bids.map(x=>[+x[0],+x[1]]), asks:d.asks.map(x=>[+x[0],+x[1]]), t:Date.now()}; renderBook(); } }catch(e){}
 }
@@ -1862,7 +1863,7 @@ function selectLq(sym){
   lqSym=sym; lsSet("yp-lqsym",sym);
   $("lqs").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.v===sym)));
   const cg=LQ_SYMS[sym].cg, a=$("cglink"); a.hidden=!cg; if(cg) a.href="https://www.coinglass.com/tr/pro/futures/LiquidationHeatMapNew?coin="+cg;
-  obData=null; renderBook(); loadBook(); renderLiqFeed();
+  obData=null; renderBook(); loadBook(true); renderLiqFeed();
   const s=lqState[sym];
   if(!s || (!s.loading && Date.now()-(s.at||0)>5*60000)) buildLiq(sym); else drawLiq();
 }
@@ -3502,6 +3503,7 @@ function showTab(t, first){
   if(changed && !first) window.scrollTo({top:0});
   window.dispatchEvent(new Event("resize"));
   if(obReady && (t==="tarama" || t==="ozet")){ renderObv(); renderObTop(); renderKt(); }
+  if(t==="balina" && changed && !first) loadBook(true).catch(()=>{});
 }
 function goSec(id){
   if(id==="alarms"){ setAlarms(true); return; }
@@ -3605,7 +3607,7 @@ async function whWallScan(){
   const {map,prio}=whPick(), list=[...map.values()].slice(0, Math.max(10, Math.min(prio,15))); whWallAl=0;
   for(const k of list){
     try{
-      const m=k[0], sym=k.slice(2), d=await api(m,`/depth?symbol=${sym}&limit=1000`); if(!d || !d.bids || !d.bids.length) continue;
+      const m=k[0], sym=k.slice(2), d=await api(m,`/depth?symbol=${sym}&limit=${m==="f"?500:1000}`); if(!d || !d.bids || !d.bids.length) continue;
       const mid=(+d.bids[0][0] + +d.asks[0][0])/2, W=whWallMin(k), now=Date.now(), map2=whWalls[k]=whWalls[k]||{}, seenNow=new Set();
       for(const [side,rows] of [["bid",d.bids],["ask",d.asks]]){
         let g=null; const groups=[];
