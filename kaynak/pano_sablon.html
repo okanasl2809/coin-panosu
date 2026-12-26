@@ -920,7 +920,7 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
       <div class="ph">
         <h2 id="h-vol">Hacim Patlaması</h2>
         <div class="seg sm" role="group" aria-label="Hacim penceresi" id="vw"><button data-v="15">15 dk</button><button data-v="60">1 saat</button><button data-v="240">4 saat</button><button data-v="1440">24 saat</button></div>
-        <p class="help"><b>Nasıl okunur:</b> Kat yüksek + fiyat yerinde + alım ağır ("toplanıyor?") en ilginç durumdur: para giriyor ama fiyat henüz tepki vermemiş. Kat yüksek + fiyat çoktan yükselmiş ("hareket başladı") geç kalınmış olabilir. Kat yüksek + satış ağır + fiyat yerinde ("satış emiliyor") yönü belirsizdir, kırılımı bekle. Kat yüksek + fiyat düşmüş ("sert satış") panik satışıdır. Yorum yalnızca 2 kat ve üstündeki, dolar hacmi yeterli olanlarda gösterilir. Kat: seçilen sürenin hacmi normalin kaç katı. 15 dk ve 1 saat son 24 saatin ortalamasıyla, 4 saat ve 24 saat son 7 günün ortalamasıyla karşılaştırılır. 3 kat turuncu, 5 kat ve üstü kırmızı. Dolar hacmi çok küçük olanlar renksiz gösterilir ve listenin altına iner.</p>
+        <p class="help"><b>Nasıl okunur:</b> Kat yüksek + fiyat yerinde + alım ağır ("toplanıyor?") en ilginç durumdur: para giriyor ama fiyat henüz tepki vermemiş. Kat yüksek + fiyat çoktan yükselmiş ("hareket başladı") geç kalınmış olabilir. Kat yüksek + satış ağır + fiyat yerinde ("satış emiliyor") yönü belirsizdir, kırılımı bekle. Kat yüksek + fiyat düşmüş ("hacimli düşüş") panik ya da büyük satıcıdır. Yorum yalnızca 2 kat ve üstündeki, dolar hacmi yeterli olanlarda gösterilir. Kat: seçilen sürenin hacmi normalin kaç katı. 15 dk ve 1 saat son 24 saatin ortalamasıyla, 4 saat ve 24 saat son 7 günün ortalamasıyla karşılaştırılır. 3 kat turuncu, 5 kat ve üstü kırmızı. Dolar hacmi çok küçük olanlar renksiz gösterilir ve listenin altına iner.</p>
       </div>
       <div class="list">
         <div class="row head"><span>#</span><span>Coin</span><span>Hacim / normal</span><span>Fiyat</span><span>Kat</span></div>
@@ -1388,7 +1388,7 @@ function volYorum(x, w, low){
   if(p>0) return b!=null && b<0.5 ? {l:`yükseliş, alım zayıf %${bp}`, c:"warn", t:"Fiyat çıktı ama hacmin çoğu satış: yükseliş satışa dönüşebilir, dikkat."}
                                   : {l:"hareket başladı", c:"up", t:"Hacimli yükseliş başlamış. Erken giriş fırsatı geçmiş olabilir; geri çekilme beklemek daha sağlıklı."};
   return b!=null && b>0.5 ? {l:`düşüşte alım %${bp}`, c:"", t:"Fiyat düştü ama hacmin çoğu alım: dipten toplama olabilir, teyit bekle."}
-                          : {l:"sert satış", c:"down", t:"Hacimli düşüş: panik ya da büyük satıcı var."};
+                          : {l:"hacimli düşüş", c:"down", t:"Hacimli düşüş: panik ya da büyük satıcı var."};
 }
 const tfName = t => t===1440 ? "24 saat" : t===240 ? "4 saat" : t===60 ? "1 saat" : t+" dk";
 const tfIn = t => t===1440 ? "24 saatteki" : t===240 ? "4 saatteki" : t===60 ? "1 saatteki" : t+" dakikadaki";
