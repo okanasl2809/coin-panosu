@@ -1744,11 +1744,13 @@ async function loadOpens(m){ try{ const a=await api(m,"/ticker/24hr"); if(Array.
 function startPolling(m){ if(mode[m]==="rest") return; mode[m]="rest"; loadOpens(m).then(()=>pollPrices(m)); setInterval(()=>pollPrices(m),3000); setInterval(()=>loadOpens(m),60000); }
 
 /* ---------- REST yardımcıları ---------- */
-let backoff=0;
+let backoff=0; const backoffH={};   // sunucu başına bekleme (vadeli limiti dolunca spot durmasın)
 async function getJSON(url){
-  while(Date.now()<backoff) await sleep(1000);
-  const r=await fetch(url);
-  if(r.status===429 || r.status===418){ backoff=Date.now()+60000; throw new Error("rate"); }
+  const host=url.split("/").slice(0,3).join("/");
+  while(Date.now()<(backoffH[host]||0)) await sleep(1000);
+  const ac=new AbortController(), to=setTimeout(()=>ac.abort(),20000);   // takılan istek kuyruğu kilitlemesin
+  let r; try{ r=await fetch(url,{signal:ac.signal}); } finally { clearTimeout(to); }
+  if(r.status===429 || r.status===418){ const ra=+r.headers.get("Retry-After"); const until=Date.now()+(ra>0?Math.min(ra,300)*1000:60000); backoffH[host]=until; backoff=Math.max(backoff,until); throw new Error("rate"); }
   if(!r.ok) throw new Error("http "+r.status);
   return r.json();
 }
