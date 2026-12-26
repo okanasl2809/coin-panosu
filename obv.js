@@ -217,6 +217,68 @@ function partial(rows, now){
   return {frac, v, proj:v/frac, r:(v/frac)/med, sofar:v/med, b: v>0? tb/v : null, chg:(c/o-1)*100};
 }
 
-const OBV={TFS,P,WEIGHT,kivanc,partial,superTrendK,alphaTrend,mfiN,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
+
+/* ================= PATLAMAYA HAZIR (sıkışma + hacim + alıcı + OBV, fiyat henüz yerinde) ================= */
+function readyAt(B, i, ctx){
+  // ctx: önceden hesaplanmış seriler (atr, bbw, obv)
+  if(i<110) return null;
+  const {atr, bbw, O} = ctx, c=B[i].c, a=atr[i]; if(!a || !bbw[i]) return null;
+  let rk=0, nn=0; for(let k=i-100;k<i;k++) if(bbw[k]!=null){ nn++; if(bbw[k]<=bbw[i]) rk++; }
+  const pctl = nn ? rk/nn*100 : 50;                                   // bant genişliği son 100 mumun yüzde kaçında
+  let hi=-Infinity, lo=Infinity; for(let k=i-19;k<=i;k++){ hi=Math.max(hi,B[k].h); lo=Math.min(lo,B[k].l); }
+  let hiP=-Infinity; for(let k=i-20;k<i;k++) hiP=Math.max(hiP,B[k].h);   // bu mum hariç 20 mum tepesi
+  const vNow=median(B.slice(i-9,i+1).map(x=>x.v)), vBase=median(B.slice(i-50,i-10).map(x=>x.v));
+  const vR = vBase>0 ? vNow/vBase : 1;
+  let sv=0, sb=0; for(let k=i-9;k<=i;k++){ sv+=B[k].v; sb+=B[k].tb||0; }
+  const buy = sv>0 && sb>0 ? sb/sv : null;
+  let vs=0; for(let k=i-19;k<=i;k++) vs+=B[k].v;
+  const mO = vs>0 ? slope(O,i-19,i)*19/vs : 0;
+  let oMax=-Infinity, pMax=-Infinity; for(let k=i-50;k<i;k++){ oMax=Math.max(oMax,O[k]); pMax=Math.max(pMax,B[k].h); }
+  const obvLead = O[i]>=oMax && c < pMax - a;                         // OBV 50 mumun zirvesinde, fiyat değil
+  let l1=Infinity, l0=Infinity; for(let k=i-9;k<=i;k++) l1=Math.min(l1,B[k].l); for(let k=i-19;k<i-9;k++) l0=Math.min(l0,B[k].l);
+  const hl = l1>l0;
+  const pos = hi>lo ? (c-lo)/(hi-lo) : 0.5;
+  const move10 = (c-B[i-10].c)/a;
+  const started = Math.abs(move10)>1.8 || c>hiP+0.5*a;                 // hareket başlamış: artık "hazır" değil
+  let sc=0; const why=[], neg=[];
+  if(pctl<=10){ sc+=25; why.push("çok sıkışmış"); } else if(pctl<=25){ sc+=16; why.push("sıkışmış"); } else if(pctl<=40){ sc+=6; }
+  if(vR>=2){ sc+=25; why.push(`hacim ${vR.toFixed(1)}x`); } else if(vR>=1.6){ sc+=18; why.push(`hacim ${vR.toFixed(1)}x`); } else if(vR>=1.3){ sc+=10; why.push(`hacim ${vR.toFixed(1)}x`); }
+  if(buy!=null){ if(buy>=0.56){ sc+=15; why.push(`alıcı %${Math.round(buy*100)}`); } else if(buy>=0.53){ sc+=9; why.push(`alıcı %${Math.round(buy*100)}`); } else if(buy<=0.46){ sc-=10; neg.push(`satıcı ağır (alıcı %${Math.round(buy*100)})`); } }
+  if(mO>=0.25){ sc+=12; why.push("OBV güçlü yükseliyor"); } else if(mO>=0.12){ sc+=7; why.push("OBV yükseliyor"); } else if(mO<=-0.15){ sc-=10; neg.push("OBV düşüyor"); }
+  if(obvLead){ sc+=10; why.push("OBV zirvede, fiyat geride"); }
+  if(hl){ sc+=6; why.push("dipler yükseliyor"); }
+  if(pos>=0.6){ sc+=6; why.push("aralığın üst bölgesinde"); } else if(pos<=0.25){ sc-=4; neg.push("aralığın dibinde"); }
+  sc=Math.max(0,Math.min(100,Math.round(sc)));
+  const volUp = vR>=1.3, squeeze = pctl<=40;
+  const ok = !started && volUp && (squeeze || mO>=0.12) && sc>=50;
+  const dirUp = (buy==null||buy>=0.52) && mO>0, dirDn = (buy!=null && buy<=0.47) && mO<0;
+  return {ok, started, sc, pctl, vR, buy, mO, obvLead, hl, pos, hi, lo, hiP, atr:a, c, move10,
+          dir: dirUp?1:dirDn?-1:0, why, neg, t:B[i].ct};
+}
+function readyCtx(B){
+  const N=B.length, tr=trSeries(B), atr=rmaN(tr,14), O=obvSeries(B), bbw=new Array(N).fill(null);
+  for(let i=19;i<N;i++){ let m=0; for(let k=i-19;k<=i;k++) m+=B[k].c; m/=20; let v=0; for(let k=i-19;k<=i;k++) v+=(B[k].c-m)**2; bbw[i]= m>0 ? 4*Math.sqrt(v/20)/m*100 : null; }
+  return {atr, bbw, O};
+}
+/* son mumdaki durum + geçmişte "hazır" olduğu anlardan sonra ne olduğu */
+function ready(B, H){
+  const N=B.length; if(N<120) return null;
+  const ctx=readyCtx(B), last=N-1, now=readyAt(B,last,ctx);
+  if(!now) return null;
+  let since=null; for(let i=last;i>=Math.max(110,last-10);i--){ const r=i===last?now:readyAt(B,i,ctx); if(r && r.ok){ since={i, ago:last-i, hi:r.hiP, lo:r.lo, sc:r.sc}; } else if(i<last) break; }
+  // geçmiş: hazır anları (her serinin ilk mumu) ve tüm mumlar için H mum içindeki en büyük hareket
+  const ev=[], base=[]; let prevOk=false;
+  if(H){ for(let i=110;i<N-H;i++){
+    const r=readyAt(B,i,ctx); if(!r) { prevOk=false; continue; }
+    let up=0, dn=0, first=0; const c=B[i].c;
+    for(let k=i+1;k<=i+H;k++){ up=Math.max(up,(B[k].h/c-1)*100); dn=Math.min(dn,(B[k].l/c-1)*100);
+      if(!first){ if(B[k].h>r.hiP && B[k].c>r.hiP) first=1; else if(B[k].l<r.lo && B[k].c<r.lo) first=-1; } }
+    const end=(B[i+H].c/c-1)*100, rec={up, dn, end, first, dir:r.dir};
+    base.push(rec); if(r.ok && !prevOk) ev.push(rec); prevOk=r.ok;
+  } }
+  return {...now, since, ev, base};
+}
+
+const OBV={TFS,P,WEIGHT,kivanc,partial,ready,readyAt,readyCtx,superTrendK,alphaTrend,mfiN,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
 if(typeof module!=="undefined" && module.exports) module.exports=OBV; else root.OBV=OBV;
 })(typeof globalThis!=="undefined"?globalThis:this);

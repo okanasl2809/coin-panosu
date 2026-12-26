@@ -681,6 +681,12 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
 .btn.inst{background:var(--accent);color:#fff;border-color:var(--accent)}
 #hdr .btn,#hdr .regchip{white-space:nowrap}
 @media (display-mode: standalone){ #instbtn{display:none!important} }
+
+.mt.ktt.rdt{min-width:880px} .rdt td.rdw{max-width:360px;min-width:220px;white-space:normal;text-align:left} .rdt tr.rdd td{white-space:normal;font-family:var(--sans);text-align:left} .rdt td:nth-child(2),.rdt td:first-child{text-align:left} .rdw i{font-style:normal;font-size:12px;line-height:1.3;padding:2px 7px;border-radius:999px;display:inline-block;margin:0 4px 4px 0}
+.rdw i.up{background:var(--up-bg);color:var(--up)} .rdw i.down{background:var(--down-bg);color:var(--down)}
+.rdt td small{display:block;color:var(--muted);font-size:11px} tr.rdr{cursor:pointer} tr.rdr:hover{background:var(--bg)}
+.vy{display:block;font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap} .vy.up{color:var(--up)} .vy.down{color:var(--down)} .vy.warn{color:var(--warn)}
+@media (max-width:760px){ .mt.ktt.rdt{min-width:0} .rdt thead{display:none} .rdt tr.rdr{display:grid;grid-template-columns:1.2fr 1fr auto;gap:6px 10px;padding:10px 12px;border-bottom:1px solid var(--line)} .rdt tr.rdr td{border:0;padding:0;text-align:left} .rdt tr.rdr td.rdw{grid-column:1/-1;max-width:none} .rdt tr.rdr td::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em} .rdt tr.rdr td.rdw::before{display:none} .rdt tr.rdd{display:block} .rdt tr.rdd td{display:block} }
 </style>
 </head>
 <body>
@@ -736,6 +742,14 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
         <div><div class="lqh"><span>Satıcılar güçlü</span></div><div id="ot-bear"></div></div>
         <div><div class="lqh"><span>Hacim patlamaları</span></div><div id="ot-vol"></div></div>
       </div>
+    </section>
+
+    <section class="panel macro" aria-labelledby="h-rdh" id="hazirsec" data-tab="tarama">
+      <div class="ph"><h2 id="h-rdh">Patlamaya Hazır</h2><span class="meta" id="rd-st"></span>
+        <div class="seg sm" role="group" aria-label="Filtre" id="rd-filt"><button data-v="all">Hepsi</button><button data-v="big">4 sa ve günlük</button><button data-v="up">Yukarı ipuçlu</button></div>
+        <label class="chk"><input type="checkbox" id="rd-al"> Alarm</label>
+        <p class="help">Hacmi ciddi artan ama fiyatı henüz yerinden oynamamış coinler. Bir coin şu koşullarda listeye girer: fiyat sıkışmış (oynaklık son 100 mumun en dar bölgesinde), son 10 mumun hacmi önceki döneme göre en az 1,3 kat, ve fiyat son 10 mumda 1,8 ATR'den fazla hareket etmemiş, aralığın tepesini de kırmamış. Puanı artıranlar: alımın payı, OBV'nin yükselmesi ya da fiyattan önce zirve yapması, yükselen dipler, fiyatın aralığın üst bölgesinde olması, vadelide açık pozisyonun artması. <b>Kırılım</b> seviyesi son 20 mumun tepesidir: bunun üstünde hacimli kapanış hareketin başladığını gösterir ve alarm çalar. <b>Bozulma</b> seviyesi aralığın dibidir. Sıkışma iki yöne de patlayabilir; "Yön" sütunu alım ve OBV'ye göre hangi tarafın ağır bastığını söyler. 1 sa, 4 sa ve günlük grafiklere bakılır. Geçmişte bu durumdan sonra ne olduğu Araçlar → Sinyal Karnesi'nde.</p></div>
+      <div class="mtw"><table class="mt ktt rdt"><thead><tr><th>Coin</th><th>Grafik</th><th>Hazırlık</th><th>Neden</th><th>Kırılım seviyesi</th><th>Yön</th></tr></thead><tbody id="rd-body"></tbody></table></div>
     </section>
 
     <section class="panel macro" aria-labelledby="h-kt" id="ktsec" data-tab="tarama">
@@ -906,7 +920,7 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
       <div class="ph">
         <h2 id="h-vol">Hacim Patlaması</h2>
         <div class="seg sm" role="group" aria-label="Hacim penceresi" id="vw"><button data-v="15">15 dk</button><button data-v="60">1 saat</button><button data-v="240">4 saat</button><button data-v="1440">24 saat</button></div>
-        <p class="help">Kat: seçilen sürenin hacmi normalin kaç katı. 15 dk ve 1 saat son 24 saatin ortalamasıyla, 4 saat ve 24 saat son 7 günün ortalamasıyla karşılaştırılır. 3 kat turuncu, 5 kat ve üstü kırmızı. Dolar hacmi çok küçük olanlar renksiz gösterilir ve listenin altına iner.</p>
+        <p class="help"><b>Nasıl okunur:</b> Kat yüksek + fiyat yerinde + alım ağır ("toplanıyor?") en ilginç durumdur: para giriyor ama fiyat henüz tepki vermemiş. Kat yüksek + fiyat çoktan yükselmiş ("hareket başladı") geç kalınmış olabilir. Kat yüksek + satış ağır + fiyat yerinde ("satış emiliyor") yönü belirsizdir, kırılımı bekle. Kat yüksek + fiyat düşmüş ("sert satış") panik satışıdır. Yorum yalnızca 2 kat ve üstündeki, dolar hacmi yeterli olanlarda gösterilir. Kat: seçilen sürenin hacmi normalin kaç katı. 15 dk ve 1 saat son 24 saatin ortalamasıyla, 4 saat ve 24 saat son 7 günün ortalamasıyla karşılaştırılır. 3 kat turuncu, 5 kat ve üstü kırmızı. Dolar hacmi çok küçük olanlar renksiz gösterilir ve listenin altına iner.</p>
       </div>
       <div class="list">
         <div class="row head"><span>#</span><span>Coin</span><span>Hacim / normal</span><span>Fiyat</span><span>Kat</span></div>
@@ -1023,9 +1037,11 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
 
     <section class="panel" aria-labelledby="h-sk" id="sksec" data-tab="arac">
       <div class="ph"><h2 id="h-sk">Sinyal Karnesi</h2><span class="meta" id="sk-st"></span>
-        <p class="help"><b>Geçmiş</b>: Tarayıcıdaki coinlerin grafiklerinde AlphaTrend ve SuperTrend'in birlikte AL'a döndüğü tüm anlar bulunur ve sonrasında fiyatın ne yaptığı ölçülür. "Tuttu" fiyatın o süre sonunda yukarıda olduğu sinyallerin payıdır. "OBV teyitli" sinyal anında son 20 mumda OBV'nin yükseldiği, "teyitsiz" düştüğü sinyallerdir; aradaki fark hacim teyidinin işe yarayıp yaramadığını gösterir. "En derin düşüş" sinyal sonrasında fiyatın ortalama en çok ne kadar geri geldiğidir (stop mesafesi için fikir verir). Komisyon dahil değildir. <b>Canlı</b>: Pano açıkken gelen yeni sinyaller ve adaylar kaydedilir, 1, 3 ve 7 gün sonra sonucuna bakılır. Kayıtlar bu cihazda tutulur.</p></div>
+        <p class="help"><b>Geçmiş</b>: Tarayıcıdaki coinlerin grafiklerinde AlphaTrend ve SuperTrend'in birlikte AL'a döndüğü tüm anlar bulunur ve sonrasında fiyatın ne yaptığı ölçülür. "Tuttu" fiyatın o süre sonunda yukarıda olduğu sinyallerin payıdır. "Patlamaya hazır" tablosu, hazır durumu oluştuktan sonraki en büyük yükseliş ve düşüşü bütün mumların ortalamasıyla karşılaştırır: hazır durumunun ardından hareket normalden büyükse sıkışma tespiti işe yarıyor demektir; "önce hangi yöne kırdı" ise aralığın tepesini mi dibini mi önce kapanışla geçtiğini sayar. "OBV teyitli" sinyal anında son 20 mumda OBV'nin yükseldiği, "teyitsiz" düştüğü sinyallerdir; aradaki fark hacim teyidinin işe yarayıp yaramadığını gösterir. "En derin düşüş" sinyal sonrasında fiyatın ortalama en çok ne kadar geri geldiğidir (stop mesafesi için fikir verir). Komisyon dahil değildir. <b>Canlı</b>: Pano açıkken gelen yeni sinyaller ve adaylar kaydedilir, 1, 3 ve 7 gün sonra sonucuna bakılır. Kayıtlar bu cihazda tutulur.</p></div>
       <div class="lqh"><span>Geçmiş: AlphaTrend + SuperTrend çift AL sonrası</span></div>
       <div class="mtw"><table class="mt skt skh"><tbody id="sk-hist"></tbody></table></div>
+      <div class="lqh"><span>Geçmiş: "Patlamaya hazır" durumundan sonra</span></div>
+      <div class="mtw"><table class="mt skt"><tbody id="sk-rd"></tbody></table></div>
       <div class="lqh"><span>Canlı: yeni sinyallerin sonucu</span><button class="link" type="button" id="sk-reset">Sıfırla</button></div>
       <div class="mtw"><table class="mt skt"><thead><tr><th>Sinyal</th><th>Kayıt</th><th>1 gün</th><th>3 gün</th><th>7 gün</th></tr></thead><tbody id="sk-live"></tbody></table></div>
     </section>
@@ -1595,7 +1611,69 @@ function partial(rows, now){
   return {frac, v, proj:v/frac, r:(v/frac)/med, sofar:v/med, b: v>0? tb/v : null, chg:(c/o-1)*100};
 }
 
-const OBV={TFS,P,WEIGHT,kivanc,partial,superTrendK,alphaTrend,mfiN,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
+
+/* ================= PATLAMAYA HAZIR (sıkışma + hacim + alıcı + OBV, fiyat henüz yerinde) ================= */
+function readyAt(B, i, ctx){
+  // ctx: önceden hesaplanmış seriler (atr, bbw, obv)
+  if(i<110) return null;
+  const {atr, bbw, O} = ctx, c=B[i].c, a=atr[i]; if(!a || !bbw[i]) return null;
+  let rk=0, nn=0; for(let k=i-100;k<i;k++) if(bbw[k]!=null){ nn++; if(bbw[k]<=bbw[i]) rk++; }
+  const pctl = nn ? rk/nn*100 : 50;                                   // bant genişliği son 100 mumun yüzde kaçında
+  let hi=-Infinity, lo=Infinity; for(let k=i-19;k<=i;k++){ hi=Math.max(hi,B[k].h); lo=Math.min(lo,B[k].l); }
+  let hiP=-Infinity; for(let k=i-20;k<i;k++) hiP=Math.max(hiP,B[k].h);   // bu mum hariç 20 mum tepesi
+  const vNow=median(B.slice(i-9,i+1).map(x=>x.v)), vBase=median(B.slice(i-50,i-10).map(x=>x.v));
+  const vR = vBase>0 ? vNow/vBase : 1;
+  let sv=0, sb=0; for(let k=i-9;k<=i;k++){ sv+=B[k].v; sb+=B[k].tb||0; }
+  const buy = sv>0 && sb>0 ? sb/sv : null;
+  let vs=0; for(let k=i-19;k<=i;k++) vs+=B[k].v;
+  const mO = vs>0 ? slope(O,i-19,i)*19/vs : 0;
+  let oMax=-Infinity, pMax=-Infinity; for(let k=i-50;k<i;k++){ oMax=Math.max(oMax,O[k]); pMax=Math.max(pMax,B[k].h); }
+  const obvLead = O[i]>=oMax && c < pMax - a;                         // OBV 50 mumun zirvesinde, fiyat değil
+  let l1=Infinity, l0=Infinity; for(let k=i-9;k<=i;k++) l1=Math.min(l1,B[k].l); for(let k=i-19;k<i-9;k++) l0=Math.min(l0,B[k].l);
+  const hl = l1>l0;
+  const pos = hi>lo ? (c-lo)/(hi-lo) : 0.5;
+  const move10 = (c-B[i-10].c)/a;
+  const started = Math.abs(move10)>1.8 || c>hiP+0.5*a;                 // hareket başlamış: artık "hazır" değil
+  let sc=0; const why=[], neg=[];
+  if(pctl<=10){ sc+=25; why.push("çok sıkışmış"); } else if(pctl<=25){ sc+=16; why.push("sıkışmış"); } else if(pctl<=40){ sc+=6; }
+  if(vR>=2){ sc+=25; why.push(`hacim ${vR.toFixed(1)}x`); } else if(vR>=1.6){ sc+=18; why.push(`hacim ${vR.toFixed(1)}x`); } else if(vR>=1.3){ sc+=10; why.push(`hacim ${vR.toFixed(1)}x`); }
+  if(buy!=null){ if(buy>=0.56){ sc+=15; why.push(`alıcı %${Math.round(buy*100)}`); } else if(buy>=0.53){ sc+=9; why.push(`alıcı %${Math.round(buy*100)}`); } else if(buy<=0.46){ sc-=10; neg.push(`satıcı ağır (alıcı %${Math.round(buy*100)})`); } }
+  if(mO>=0.25){ sc+=12; why.push("OBV güçlü yükseliyor"); } else if(mO>=0.12){ sc+=7; why.push("OBV yükseliyor"); } else if(mO<=-0.15){ sc-=10; neg.push("OBV düşüyor"); }
+  if(obvLead){ sc+=10; why.push("OBV zirvede, fiyat geride"); }
+  if(hl){ sc+=6; why.push("dipler yükseliyor"); }
+  if(pos>=0.6){ sc+=6; why.push("aralığın üst bölgesinde"); } else if(pos<=0.25){ sc-=4; neg.push("aralığın dibinde"); }
+  sc=Math.max(0,Math.min(100,Math.round(sc)));
+  const volUp = vR>=1.3, squeeze = pctl<=40;
+  const ok = !started && volUp && (squeeze || mO>=0.12) && sc>=50;
+  const dirUp = (buy==null||buy>=0.52) && mO>0, dirDn = (buy!=null && buy<=0.47) && mO<0;
+  return {ok, started, sc, pctl, vR, buy, mO, obvLead, hl, pos, hi, lo, hiP, atr:a, c, move10,
+          dir: dirUp?1:dirDn?-1:0, why, neg, t:B[i].ct};
+}
+function readyCtx(B){
+  const N=B.length, tr=trSeries(B), atr=rmaN(tr,14), O=obvSeries(B), bbw=new Array(N).fill(null);
+  for(let i=19;i<N;i++){ let m=0; for(let k=i-19;k<=i;k++) m+=B[k].c; m/=20; let v=0; for(let k=i-19;k<=i;k++) v+=(B[k].c-m)**2; bbw[i]= m>0 ? 4*Math.sqrt(v/20)/m*100 : null; }
+  return {atr, bbw, O};
+}
+/* son mumdaki durum + geçmişte "hazır" olduğu anlardan sonra ne olduğu */
+function ready(B, H){
+  const N=B.length; if(N<120) return null;
+  const ctx=readyCtx(B), last=N-1, now=readyAt(B,last,ctx);
+  if(!now) return null;
+  let since=null; for(let i=last;i>=Math.max(110,last-10);i--){ const r=i===last?now:readyAt(B,i,ctx); if(r && r.ok){ since={i, ago:last-i, hi:r.hiP, lo:r.lo, sc:r.sc}; } else if(i<last) break; }
+  // geçmiş: hazır anları (her serinin ilk mumu) ve tüm mumlar için H mum içindeki en büyük hareket
+  const ev=[], base=[]; let prevOk=false;
+  if(H){ for(let i=110;i<N-H;i++){
+    const r=readyAt(B,i,ctx); if(!r) { prevOk=false; continue; }
+    let up=0, dn=0, first=0; const c=B[i].c;
+    for(let k=i+1;k<=i+H;k++){ up=Math.max(up,(B[k].h/c-1)*100); dn=Math.min(dn,(B[k].l/c-1)*100);
+      if(!first){ if(B[k].h>r.hiP && B[k].c>r.hiP) first=1; else if(B[k].l<r.lo && B[k].c<r.lo) first=-1; } }
+    const end=(B[i+H].c/c-1)*100, rec={up, dn, end, first, dir:r.dir};
+    base.push(rec); if(r.ok && !prevOk) ev.push(rec); prevOk=r.ok;
+  } }
+  return {...now, since, ev, base};
+}
+
+const OBV={TFS,P,WEIGHT,kivanc,partial,ready,readyAt,readyCtx,superTrendK,alphaTrend,mfiN,fromBinance,obvSeries,analyze,combine,NAMES,SHORT,DIR,_pivots:pivots,_slope:slope};
 if(typeof module!=="undefined" && module.exports) module.exports=OBV; else root.OBV=OBV;
 })(typeof globalThis!=="undefined"?globalThis:this);
 </script>
@@ -1792,18 +1870,34 @@ function volInfo(c, w){
     if(!c.med5 || done.length<w) return null;
     const last=done[done.length-1]; if(cur-last[0]>3*60000) return null;
     const win=done.slice(-w); const v=win.reduce((s,r)=>s+r[3],0);
-    return { r: v/(c.med5*w/5), v, p: win[0][1]>0 ? (last[2]/win[0][1]-1)*100 : 0 };
+    const tb=win.reduce((s,r)=>s+(r[7]||0),0);
+    return { r: v/(c.med5*w/5), v, p: win[0][1]>0 ? (last[2]/win[0][1]-1)*100 : 0, b: v>0&&tb>0 ? tb/v : null };
   }
   if(!c.avgH || !c.k5 || done.length<60) return null;
   const last=done[done.length-1]; if(cur-last[0]>3*60000) return null;
   const recent=done.slice(-60), t1=recent[0][0], start=cur-w*60000;
   let v=recent.reduce((s,r)=>s+r[3],0), mins=60;
-  for(const r of c.k5){ if(r[0]>=start && r[0]+300000<=t1){ v+=r[3]; mins+=5; } }
+  let tb=recent.reduce((s,r)=>s+(r[7]||0),0);
+  for(const r of c.k5){ if(r[0]>=start && r[0]+300000<=t1){ v+=r[3]; tb+=r[7]||0; mins+=5; } }
   if(mins<w*0.9) return null;
   const p=chg(c,w);
-  return { r: v/(c.avgH*mins/60), v, p: p==null?0:p };
+  return { r: v/(c.avgH*mins/60), v, p: p==null?0:p, b: v>0&&tb>0 ? tb/v : null };
 }
 const VOL_MIN = {15:50000, 60:150000, 240:500000, 1440:2000000};
+/* hacim patlamasının yorumu: fiyat ne yaptı, hacmi kim yaptı */
+function volYorum(x, w, low){
+  if(low || x.r<2) return null;
+  const lim = w<=15?1:w<=60?1.5:w<=240?3:5, b=x.b, bp=b!=null?Math.round(b*100):null, p=x.p;
+  if(Math.abs(p)<lim){
+    if(b!=null && b>=0.55) return {l:`toplanıyor? · alım %${bp}`, c:"up", t:"Hacim büyük, fiyat yerinde ve alım ağır basıyor: biri sessizce topluyor olabilir. Patlamaya Hazır tablosuna bak."};
+    if(b!=null && b<=0.45) return {l:`satış emiliyor · alım %${bp}`, c:"warn", t:"Hacim büyük, satış ağır basıyor ama fiyat düşmüyor: satışları biri karşılıyor ya da dağıtım yapılıyor. Yönü kırılım belirler."};
+    return {l:"fiyat yerinde, yön belirsiz", c:"", t:"Hacim büyük ama alım ve satış dengede, fiyat oynamadı. Bekle, kırılımı izle."};
+  }
+  if(p>0) return b!=null && b<0.5 ? {l:`yükseliş, alım zayıf %${bp}`, c:"warn", t:"Fiyat çıktı ama hacmin çoğu satış: yükseliş satışa dönüşebilir, dikkat."}
+                                  : {l:"hareket başladı", c:"up", t:"Hacimli yükseliş başlamış. Erken giriş fırsatı geçmiş olabilir; geri çekilme beklemek daha sağlıklı."};
+  return b!=null && b>0.5 ? {l:`düşüşte alım %${bp}`, c:"", t:"Fiyat düştü ama hacmin çoğu alım: dipten toplama olabilir, teyit bekle."}
+                          : {l:"sert satış", c:"down", t:"Hacimli düşüş: panik ya da büyük satıcı var."};
+}
 const tfName = t => t===1440 ? "24 saat" : t===240 ? "4 saat" : t===60 ? "1 saat" : t+" dk";
 const tfIn = t => t===1440 ? "24 saatteki" : t===240 ? "4 saatteki" : t===60 ? "1 saatteki" : t+" dakikadaki";
 
@@ -1861,7 +1955,7 @@ function render(){
   vol.sort((a,b)=> (a.low-b.low) || (b.x.r-a.x.r));
   renderList(PV, vol.map(it=>({c:it.c, upd:el=>{
     el.querySelector(".x1").innerHTML=money(it.x.v)+`<small>normal ${money(it.x.v/it.x.r)}</small>`;
-    const p=el.querySelector(".x2"); p.textContent=pct(it.x.p); p.className="num txt x2 "+(it.x.p>0?"up":it.x.p<0?"down":"");
+    const p=el.querySelector(".x2"), vy=volYorum(it.x, st.vw, it.low); p.innerHTML=pct(it.x.p)+(vy?`<small class="vy ${vy.c}" title="${vy.t}">${vy.l}</small>`:""); p.className="num txt x2 "+(it.x.p>0?"up":it.x.p<0?"down":"");
     const k=el.querySelector(".x3"); k.textContent=nf1.format(it.x.r)+"x"; k.className="kat x3"+(it.low?"":it.x.r>=5?" hot":it.x.r>=3?" warm":""); k.title = it.low ? "Dolar hacmi düşük olduğu için oran yanıltıcı olabilir" : "";
   }})));
 
@@ -4094,14 +4188,14 @@ async function obScan(tfs){
   try{
     await pool(keys,4,async k=>{
       const d=oxData.get(k)||{key:k, per:{}};
-      for(const t of T){ try{ const B=await obFetch(k,t); if(B.length>=40){ d.per[t.k]=OBV.analyze(B,t.k); if(B.cur!==undefined){ d.cur=d.cur||{}; d.cur[t.k]=B.cur; } if(t.k!=="15"){ d.kv=d.kv||{}; d.kv[t.k]=OBV.kivanc(B, KT_H[t.k]); } } }catch(e){} }
+      for(const t of T){ try{ const B=await obFetch(k,t); if(B.length>=40){ d.per[t.k]=OBV.analyze(B,t.k); if(B.cur!==undefined){ d.cur=d.cur||{}; d.cur[t.k]=B.cur; } if(t.k!=="15"){ d.kv=d.kv||{}; d.kv[t.k]=OBV.kivanc(B, KT_H[t.k]); } if(RD_H[t.k]){ d.rd=d.rd||{}; d.rd[t.k]=OBV.ready(B, RD_H[t.k]); } } }catch(e){} }
       d.comb=OBV.combine(d.per); d.t=Date.now(); oxData.set(k,d);
       done++; obProg=`taranıyor ${done}/${keys.length}`; if(done%8===0){ renderObv(); renderKt(); }
-      obAlarm(d); ktAlarm(d); adAlarm(d);
+      obAlarm(d); ktAlarm(d); rdAlarm(d); adAlarm(d);
     });
     for(const t of T) obDone[t.k]=Math.floor((Date.now()-10000)/t.ms)*t.ms;
   } finally { obBusy=false; obLastRun=Date.now(); obProg=""; }
-  renderObv(); renderObTop(); renderKt(); renderAday(); renderSkHist();
+  renderObv(); renderObTop(); renderKt(); renderRd(); renderAday(); renderSkHist(); rdOI();
 }
 function obDue(){ const now=Date.now(); return OBV.TFS.filter(t=>{ const b=Math.floor((now-10000)/t.ms)*t.ms; return (obDone[t.k]||0)<b; }).map(t=>t.k); }
 function obTick(){ const d=obDue(); if(d.length) obScan(d); }
@@ -4236,10 +4330,10 @@ const oxPending=new Set();
 async function obScanOne(key){
   if(oxPending.has(key)) return; oxPending.add(key);
   try{ const d=oxData.get(key)||{key, per:{}, extra:true};
-    for(const t of OBV.TFS){ try{ const B=await obFetch(key,t); if(B.length>=40){ d.per[t.k]=OBV.analyze(B,t.k); if(B.cur!==undefined){ d.cur=d.cur||{}; d.cur[t.k]=B.cur; } if(t.k!=="15"){ d.kv=d.kv||{}; d.kv[t.k]=OBV.kivanc(B, KT_H[t.k]); } } }catch(e){} }
+    for(const t of OBV.TFS){ try{ const B=await obFetch(key,t); if(B.length>=40){ d.per[t.k]=OBV.analyze(B,t.k); if(B.cur!==undefined){ d.cur=d.cur||{}; d.cur[t.k]=B.cur; } if(t.k!=="15"){ d.kv=d.kv||{}; d.kv[t.k]=OBV.kivanc(B, KT_H[t.k]); } if(RD_H[t.k]){ d.rd=d.rd||{}; d.rd[t.k]=OBV.ready(B, RD_H[t.k]); } } }catch(e){} }
     d.comb=OBV.combine(d.per); d.t=Date.now(); oxData.set(key,d); }
   finally{ oxPending.delete(key); }
-  dlgObv(); renderObv(); renderObTop(); renderKt(); renderAday();
+  dlgObv(); renderObv(); renderObTop(); renderKt(); renderRd(); renderAday();
 }
 function oxFind(base){ return oxData.get("f:"+base+"USDT")||oxData.get("s:"+base+"USDT")||[...oxData.values()].find(d=>split(d.key.slice(2))[0]===base); }
 function dlgObv(){
@@ -4377,7 +4471,7 @@ $("ktsec").addEventListener("click",e=>{
 $("ktsec").addEventListener("keydown",e=>{ if(e.key==="Enter"){ const tr=e.target.closest("tr.ktr"); if(tr){ e.preventDefault(); tr.click(); } } });
 $("ktsec").addEventListener("change",e=>{ if(e.target.id==="kt-weak"){ kt.weak=e.target.checked; ktSave(); } else if(e.target.id==="kt-al"){ kt.al=e.target.checked; ktSave(); } else if(e.target.id==="kt-sell"){ kt.sell=e.target.checked; ktSave(); } });
 $("kt-q").addEventListener("input",e=>{ kt.q=e.target.value; renderKt(); });
-function ktInit(){ $("kt-al").checked=kt.al; $("kt-sell").checked=kt.sell; $("kt-weak").checked=kt.weak; renderKt(); renderAday(); skInit(); }
+function ktInit(){ $("kt-al").checked=kt.al; $("kt-sell").checked=kt.sell; $("kt-weak").checked=kt.weak; $("rd-al").checked=rdc.al; renderRd(); renderKt(); renderAday(); skInit(); }
 function ktGoto(k){ ktOpen.add(k); kt.filt="all"; kt.q=""; $("kt-q").value=""; renderKt(); showTab("tarama"); setTimeout(()=>{ const tr=document.querySelector(`tr[data-kt="${CSS.escape(k)}"]`); if(tr) tr.scrollIntoView({behavior:reduceMotion?"auto":"smooth",block:"center"}); },60); }
 /* ================= GÜÇLÜ ADAYLAR (birleşik güven puanı) ================= */
 const AD_FRESH={"60":12,"240":22,"D":28,"W":28};
@@ -4403,6 +4497,8 @@ function adScore(d){
       else if(f.k==="dist"){ s-=10; warns.push(`${L} dağıtım`); }
       else if(f.k==="bear"){ s-=10; warns.push(`${L} ayı uyumsuzluğu`); } } }
   s+=Math.min(24,pos);
+  // 3b) patlamaya hazır
+  const rb=rdBest(d); if(rb && rb.tf!=="60"){ trig=true; s+= rb.sc>=70?14:10; reasons.push(`${KT_LBL[rb.tf]} patlamaya hazır (${rb.sc})`); }
   // 4) hacim patlaması (alıcı ağırlıklı)
   let vb=null; for(const t of ["60","240","D"]){ const r=per[t]; if(!r||!r.flags) continue; const f=r.flags.find(x=>x.k==="vbuy" && x.r>=2.5); if(f && (!vb || f.r>vb.f.r)) vb={f, L:OBV.TFS.find(x=>x.k===t).lbl}; }
   if(vb){ s+=8; trig=true; reasons.push(`${vb.L} ${nf1.format(vb.f.r)}x alım hacmi`); }
@@ -4445,6 +4541,120 @@ function adAlarm(d){
     skAdd(k, `Çift AL · ${KT_LBL[tf]} · ${ktWeak(d,tf).length?"zayıf":"sağlam"}`, d); }
   for(const id in skSeen) if(now-skSeen[id]>30*864e5) delete skSeen[id];
   lsSet("yp-skseen",skSeen);
+}
+
+/* ================= PATLAMAYA HAZIR ================= */
+const RD_TFS=["60","240","D"], RD_H={"60":24,"240":18,"D":10}, RD_HL={"60":"1 gün","240":"3 gün","D":"10 gün"};
+const rdc=Object.assign({filt:"all", al:true}, lsGet("yp-rd",{}));
+const rdSave=()=>lsSet("yp-rd",{filt:rdc.filt, al:rdc.al});
+let rdMem=lsGet("yp-rdmem",{}), rdOpen=new Set();
+const RD_MS={"60":3600e3,"240":4*3600e3,"D":864e5};
+/* bir coinin en iyi "hazır" durumu (vadeli açık pozisyon ve fonlama eklenerek) */
+function rdBest(d){
+  if(!d.rd) return null; let best=null;
+  for(const tf of RD_TFS){ const r=d.rd[tf]; if(!r || !r.ok) continue;
+    let sc=r.sc; const why=r.why.slice(), neg=r.neg.slice();
+    if(d.oi24!=null && tf!=="D"){ if(d.oi24>=8 && Math.abs(r.move10)<1){ sc+=8; why.push(`açık pozisyon 24 sa +%${Math.round(d.oi24)}`); } else if(d.oi24<=-8){ sc-=5; neg.push(`açık pozisyon azalıyor`); } }
+    const c=coins.get(d.key);
+    if(c && c.fund!=null && c.fund<=-0.01 && d.oi24!=null && d.oi24>=5){ sc+=5; why.push("fonlama eksi + AP artıyor (short sıkışması olabilir)"); }
+    const kv=d.kv&&d.kv[tf]; if(kv && kv.both<0){ sc-=8; neg.push("AlphaTrend + SuperTrend SAT'ta"); }
+    if(btcReg && !btcReg.up && split(d.key.slice(2))[0]!=="BTC"){ sc-=6; neg.push("BTC düşüş rejiminde"); }
+    sc=Math.max(0,Math.min(100,Math.round(sc)));
+    const x={tf, r, sc, why, neg};
+    if(!best || sc*(tf==="60"?0.85:1) > best.sc*(best.tf==="60"?0.85:1)) best=x;
+  }
+  return best;
+}
+function rdList(){
+  return [...oxData.values()].map(d=>({d, b:rdBest(d)})).filter(x=>x.b)
+    .filter(x=> rdc.filt==="all" || (rdc.filt==="big" && x.b.tf!=="60") || (rdc.filt==="up" && x.b.r.dir>0))
+    .sort((a,b)=>b.b.sc-a.b.sc);
+}
+function rdDirTxt(r){ return r.dir>0?'<b class="txt up">Yukarı ağır basıyor</b>':r.dir<0?'<b class="txt down">Aşağı riski</b>':'<b>Yön belirsiz</b>'; }
+function renderRd(){
+  const tb=$("rd-body"); if(!tb) return;
+  $("rd-filt").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===rdc.filt));
+  const L=rdList();
+  $("rd-st").textContent = obLastRun ? `${oxData.size} coin içinden ${L.length} hazır` : "tarama sürüyor…";
+  if(!L.length){ tb.innerHTML=`<tr><td colspan="6" class="empty" style="text-align:center">${oxData.size?"Şu an sıkışıp hacim toplayan coin yok.":"Tarama sürüyor…"}</td></tr>`; return; }
+  tb.innerHTML=L.slice(0,25).map(({d,b})=>{ const r=b.r, [base,q]=split(d.key.slice(2)), c=coins.get(d.key), open=rdOpen.has(d.key);
+    const others=RD_TFS.filter(t=>t!==b.tf && d.rd[t] && d.rd[t].ok).map(t=>KT_LBL[t]);
+    const up=(r.hiP/r.c-1)*100, dn=(r.lo/r.c-1)*100;
+    const cls=b.sc>=70?"g3":b.sc>=60?"g2":"g1";
+    let html=`<tr class="rdr${open?" open":""}" data-rd="${d.key}">
+      <td data-l="Coin"><b>${base}</b><small>${q}${d.key[0]==="f"?" · vadeli":""}${c&&c.price?" · "+fmtP(c.price):""}</small></td>
+      <td data-l="Grafik"><b>${KT_LBL[b.tf]}</b>${others.length?`<small>ayrıca ${others.join(", ")}</small>`:""}${r.since&&r.since.ago?`<small>${r.since.ago} mumdur</small>`:"<small>yeni</small>"}</td>
+      <td data-l="Hazırlık"><span class="adg ${cls}"><b>${b.sc}</b></span></td>
+      <td data-l="Neden" class="rdw">${b.why.map(w=>`<i class="up">${w}</i>`).join("")}${b.neg.map(w=>`<i class="down">${w}</i>`).join("")}</td>
+      <td data-l="Kırılım"><b>${fmtP(r.hiP)}</b><small>${pct(up)} yukarıda</small></td>
+      <td data-l="Yön">${rdDirTxt(r)}<small>bozulma ${fmtP(r.lo)} (${pct(dn)})</small></td></tr>`;
+    if(open) html+=`<tr class="rdd"><td colspan="6">${rdDetail(d,b)}</td></tr>`;
+    return html; }).join("");
+}
+function rdDetail(d,b){
+  const r=b.r, L=KT_LBL[b.tf];
+  const p=[];
+  p.push(`<b>${L} grafikte</b> fiyat dar bir bantta sıkışmış: son 100 mumdan yalnızca ${Math.round(r.pctl)} tanesinde bant bundan daha dardı. Sıkışma uzadıkça çıkış hareketi genelde sertleşir.`);
+  p.push(`Son 10 mumun hacmi önceki döneme göre <b>${nf1.format(r.vR)} kat</b>${r.buy!=null?`, bu hacimde piyasadan alımın payı <b>%${Math.round(r.buy*100)}</b>`:""}. Fiyat ise son 10 mumda yalnızca ${nf1.format(Math.abs(r.move10))} ATR oynadı, yani hareket henüz başlamadı.`);
+  if(r.obvLead) p.push("OBV son 50 mumun zirvesinde ama fiyat zirvesinin altında: para fiyattan önce giriyor (öncü işaret).");
+  else if(r.mO>=0.12) p.push("OBV yükseliyor: fiyat yatayken para girişi var.");
+  if(r.hl) p.push("Dipler yükseliyor: satıcılar fiyatı eskisi kadar aşağı itemiyor.");
+  if(d.oi24!=null && b.tf!=="D") p.push(`Vadelide açık pozisyon son 24 saatte ${pct(d.oi24)}.`);
+  p.push(`<b>Takip planı:</b> ${fmtP(r.hiP)} üstünde hacimli bir ${L} kapanışı kırılımın teyididir (alarm çalar). ${fmtP(r.lo)} altında kapanış ise sıkışmanın aşağı bozulduğunu gösterir; bu durumda "hazır" etiketi geçersizdir.`);
+  const H=r.ev||[];
+  if(H.length>=2){ const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+    p.push(`<span class="mute">Bu coinin ${L} grafiğinde geçmişte ${H.length} kez "hazır" durumu oluştu. Sonraki ${RD_HL[b.tf]} içinde ortalama en büyük yükseliş ${pct(avg(H.map(e=>e.up)))}, en derin düşüş ${pct(avg(H.map(e=>e.dn)))}; ${H.filter(e=>e.first>0).length} kez önce yukarı, ${H.filter(e=>e.first<0).length} kez önce aşağı kırdı.</span>`); }
+  return `<div class="oxdet"><ul class="oxnotes">${p.map(x=>`<li>${x}</li>`).join("")}</ul><div class="oxdact"><button class="link" type="button" data-rdk="${d.key}">AT/ST satırına git →</button><a class="link" href="${tvUrl({sym:d.key.slice(2),m:d.key[0]})}" target="_blank" rel="noopener">TradingView'de aç ↗</a></div></div>`;
+}
+$("hazirsec").addEventListener("click",e=>{
+  const fb=e.target.closest("#rd-filt button"); if(fb){ rdc.filt=fb.dataset.v; rdSave(); renderRd(); return; }
+  const g=e.target.closest("[data-rdk]"); if(g){ ktGoto(g.dataset.rdk); return; }
+  if(e.target.closest("a")) return;
+  const tr=e.target.closest("tr.rdr"); if(tr){ const k=tr.dataset.rd; rdOpen.has(k)?rdOpen.delete(k):rdOpen.add(k); renderRd(); }
+});
+$("hazirsec").addEventListener("change",e=>{ if(e.target.id==="rd-al"){ rdc.al=e.target.checked; rdSave(); } });
+/* vadeli açık pozisyon (24 sa) yalnızca hazır olan coinler için */
+async function rdOI(){
+  const now=Date.now(), ks=[...oxData.values()].filter(d=>d.key[0]==="f" && d.rd && RD_TFS.some(t=>d.rd[t]&&d.rd[t].ok) && (!d.oiT || now-d.oiT>30*60000)).slice(0,15);
+  await pool(ks, 3, async d=>{ try{ const a=await getJSON(`${FAPI}/futures/data/openInterestHist?symbol=${d.key.slice(2)}&period=1h&limit=25`);
+    if(Array.isArray(a)&&a.length>=2){ const f=+a[0].sumOpenInterest, l=+a[a.length-1].sumOpenInterest; d.oi24=f>0?(l/f-1)*100:null; d.oiT=now; } }catch(e){} });
+  if(ks.length){ renderRd(); renderAday(); }
+}
+/* alarmlar: yeni "hazır" ve hazır olanın kırılımı */
+function rdAlarm(d){
+  if(!d.rd) return; const now=Date.now(), k=d.key, [b,q]=split(k.slice(2)), nm=`${b}/${q}${k[0]==="f"?" vadeli":""}`;
+  for(const tf of RD_TFS){ const r=d.rd[tf]; if(!r) continue; const mk=k+"|"+tf, m=rdMem[mk];
+    if(r.ok && r.since && r.since.ago===0 && (!m || m.t!==r.t)){
+      rdMem[mk]={hi:r.hiP, lo:r.lo, t:r.t, sc:r.sc};
+      if(tf!=="60") skAdd(k, `Patlamaya hazır · ${KT_LBL[tf]}`, d);
+      const best=rdBest(d);
+      if(rdc.al && tf!=="60" && best && best.tf===tf && best.sc>=70){
+        const msg=`${KT_LBL[tf]} grafikte patlamaya hazır (puan ${best.sc}): ${best.why.join(", ")}. Kırılım seviyesi ${fmtP(r.hiP)}.`;
+        addLog({t:now, key:"rd:"+mk, name:nm, url:tvUrl({sym:k.slice(2),m:k[0]}), msg, kind:"up"}); beep("up",true); notify(`${b}: patlamaya hazır`, msg); renderLog(1); }
+    } else if(m && !r.ok){
+      if(r.c>m.hi && r.vR>=1.2 && r.t!==m.t){
+        delete rdMem[mk];
+        if(tf!=="60") skAdd(k, `Hazır → yukarı kırılım · ${KT_LBL[tf]}`, d);
+        if(rdc.al){ const msg=`${KT_LBL[tf]} grafikte sıkışma yukarı kırıldı: ${fmtP(r.c)} kapanış, kırılım seviyesi ${fmtP(m.hi)} idi. Hacim ${nf1.format(r.vR)}x. Geri dönüp ${fmtP(m.hi)} altına kapatırsa kırılım başarısız sayılır.`;
+          addLog({t:now, key:"rdk:"+mk, name:nm, url:tvUrl({sym:k.slice(2),m:k[0]}), msg, kind:"up"}); beep("up",true); notify(`${b}: kırılım geldi`, msg); renderLog(1); }
+      } else if(r.c<m.lo || now-m.t>12*RD_MS[tf]) delete rdMem[mk];
+    }
+  }
+  lsSet("yp-rdmem",rdMem);
+}
+/* karne: hazır durumundan sonra ne oldu (tüm coinler) */
+function rdHistRows(){
+  const avg=a=>a.length?a.reduce((s,v)=>s+v,0)/a.length:null, rows=[];
+  for(const tf of RD_TFS){ const E=[], B=[];
+    for(const d of oxData.values()){ const r=d.rd&&d.rd[tf]; if(r){ E.push(...r.ev); B.push(...r.base); } }
+    if(!B.length) continue;
+    const eu=avg(E.map(e=>e.up)), ed=avg(E.map(e=>e.dn)), bu=avg(B.map(e=>e.up)), bd=avg(B.map(e=>e.dn));
+    const f1=E.filter(e=>e.first>0).length, f2=E.filter(e=>e.first<0).length, U=E.filter(e=>e.dir>0), Uf=U.filter(e=>e.first>0).length, Ud=U.filter(e=>e.first<0).length;
+    rows.push(`<tr class="skhd"><th>${KT_LBL[tf]} grafik</th><th>Sayı</th><th>${RD_HL[tf]} içinde en büyük yükseliş</th><th>En derin düşüş</th><th>Önce hangi yöne kırdı</th><th>Yukarı ipuçlu olanlar</th></tr>`);
+    rows.push(`<tr><td>Patlamaya hazır</td><td>${E.length}</td><td>${E.length>=5?`<span class="ok">${pct(eu)}</span>`:'<span class="wait">az veri</span>'}</td><td>${E.length>=5?`<span class="txt down">${pct(ed)}</span>`:"–"}</td><td>${E.length>=5?`yukarı ${f1} · aşağı ${f2}`:"–"}</td><td>${U.length>=3?`yukarı ${Uf} · aşağı ${Ud}`:'<span class="wait">az veri</span>'}</td></tr>`);
+    rows.push(`<tr><td>Tüm mumlar (karşılaştırma)</td><td>${B.length}</td><td>${pct(bu)}</td><td><span class="txt down">${pct(bd)}</span></td><td>–</td><td>–</td></tr>`);
+  }
+  return rows.join("");
 }
 
 /* ================= SİNYAL KARNESİ ================= */
@@ -4491,6 +4701,7 @@ function renderSkHist(){
   }
   tb.innerHTML = oxData.size ? rows.join("") : '<tr><td colspan="6" class="empty" style="text-align:center">Tarama bitince dolar.</td></tr>';
   $("sk-st").textContent = oxData.size ? `${coinsN} coinin grafikleri` : "";
+  const rr=rdHistRows(); $("sk-rd").innerHTML = rr || '<tr><td class="empty" style="text-align:center">Tarama bitince dolar.</td></tr>';
 }
 function skInit(){
   renderSkLive(); renderSkHist();
