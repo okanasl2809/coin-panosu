@@ -1347,13 +1347,25 @@ async function loadHistory(){
   setInterval(()=>pool([...coins.values()],3,async c=>{ setMed(c, await api(c.m, `/klines?symbol=${c.sym}&interval=5m&limit=289`)); }), 30*60000);
   setTimeout(()=>{ loadWeekly(); setInterval(loadWeekly, 6*3600000); }, 20000);
 }
-function scheduleMinute(){ setTimeout(async ()=>{ await pool([...coins.values()],10,async c=>{ mergeK(c, await api(c.m, `/klines?symbol=${c.sym}&interval=1m&limit=3`)); }); scheduleMinute(); }, 60000-(Date.now()%60000)+2500); }
+/* Arka plandayken (pencere küçültülmüş / başka uygulamada) 1 dk verisi 3 dakikada bir çekilir:
+   aynı ağdaki diğer cihazlarda açık panolarla Binance limiti paylaşılıyor. */
+let minLast=Date.now(), minN=0;
+function scheduleMinute(){ setTimeout(async ()=>{
+  minN++;
+  if(!document.hidden || minN%3===0 || Date.now()-minLast>3.5*60000){
+    const lim = Date.now()-minLast>2.5*60000 ? Math.min(61, Math.ceil((Date.now()-minLast)/60000)+2) : 3;
+    await pool([...coins.values()],10,async c=>{ mergeK(c, await api(c.m, `/klines?symbol=${c.sym}&interval=1m&limit=${lim}`)); });
+    minLast=Date.now();
+  }
+  scheduleMinute(); }, 60000-(Date.now()%60000)+2500); }
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && ready && Date.now()-minLast>90000){ const lim=Math.min(61, Math.ceil((Date.now()-minLast)/60000)+2); minLast=Date.now(); pool([...coins.values()],10,async c=>{ mergeK(c, await api(c.m, `/klines?symbol=${c.sym}&interval=1m&limit=${lim}`)); }).then(render); } });
 
 /* ---------- vadeli: fonlama ve açık pozisyon ---------- */
 let futOK=false;
 async function loadFundInfo(){ try{ const a=await api("f","/fundingInfo"); for(const x of a){ const c=coins.get("f:"+x.symbol); if(c && x.fundingIntervalHours) c.fundH=+x.fundingIntervalHours; } }catch(e){} }
 async function loadFunding(){ try{ const a=await api("f","/premiumIndex"); for(const x of a){ const c=coins.get("f:"+x.symbol); if(c && x.lastFundingRate!=="") c.fund=+x.lastFundingRate*100; } futOK=true; }catch(e){} }
 async function loadOI(){
+  if(document.hidden && futOK) return;
   const fl=[...coins.values()].filter(c=>c.m==="f" && /USD[TC]$/.test(c.sym));
   await pool(fl, 2, async c=>{
     await sleep(120);
@@ -3605,7 +3617,7 @@ function whFlush(k){
 }
 let whDirty=false;
 async function whWallScan(){
-  if(!wh.walls) return;
+  if(!wh.walls || document.hidden) return;
   const {map,prio}=whPick(), list=[...map.values()].slice(0, Math.max(10, Math.min(prio,15))); whWallAl=0;
   for(const k of list){
     try{
