@@ -4177,7 +4177,7 @@ function obPick(){
   return [...want.values()];
 }
 async function obFetch(key, T){
-  const lim = T.k==="W" ? 160 : 230;
+  const lim = T.k==="W" ? 160 : 499;   // 499: Binance ağırlığı 230 ile aynı (2), geçmiş karne için daha çok örnek
   const rows=await api(key[0],`/klines?symbol=${key.slice(2)}&interval=${T.iv}&limit=${lim}`);
   const B=OBV.fromBinance(rows); if(T.k==="D"||T.k==="W") B.cur=OBV.partial(rows); return B;
 }
