@@ -1235,9 +1235,38 @@ function startPolling(m){ if(mode[m]==="rest") return; mode[m]="rest"; loadOpens
 
 /* ---------- REST yardımcıları ---------- */
 let backoff=0; const backoffH={};   // sunucu başına bekleme (vadeli limiti dolunca spot durmasın)
+/* Binance istek ağırlığı sınırı: limitin ~%75'inde kendimiz yavaşlarız, böylece 429 ile tüm kuyruk 1 dakika durmaz.
+   Vadeli 2400/dk, spot 6000/dk; /futures/data uçları ayrıca 1000 istek / 5 dk. */
+const RL={}, RL_CAP={"fapi":[1800,60000], "fdata":[750,300000], "spot":[4500,60000]};
+function rlKey(url){ return url.includes("/futures/data/") ? "fdata" : url.includes("fapi.binance") ? "fapi" : "spot:"+url.split("/")[2]; }
+function rlWeight(url, key){
+  const q=new URLSearchParams(url.split("?")[1]||""), lim=+q.get("limit")||0, sym=q.has("symbol");
+  if(key==="fdata") return 1;
+  if(key==="fapi"){
+    if(url.includes("/klines")) return lim<100?1:lim<500?2:lim<=1000?5:10;
+    if(url.includes("/depth")) return lim<=50?2:lim<=100?5:lim<=500?10:20;
+    if(url.includes("/ticker/24hr")) return sym?1:40;
+    if(url.includes("/premiumIndex")) return sym?1:10;
+    return 1;
+  }
+  if(url.includes("/klines")) return 2;
+  if(url.includes("/depth")) return lim<=100?5:lim<=500?25:lim<=1000?50:250;
+  if(url.includes("/ticker/24hr")) return sym?2:80;
+  if(url.includes("/exchangeInfo")) return 20;
+  return 2;
+}
+async function rlTake(key, w){
+  const [cap,win]=RL_CAP[key.startsWith("spot")?"spot":key]; const L=RL[key]||(RL[key]={q:[],sum:0});
+  for(;;){
+    const now=Date.now(); while(L.q.length && now-L.q[0][0]>win){ L.sum-=L.q[0][1]; L.q.shift(); }
+    if(L.sum+w<=cap || !L.q.length){ L.q.push([now,w]); L.sum+=w; return; }
+    await sleep(Math.min(1000, L.q[0][0]+win-now+20));
+  }
+}
 async function getJSON(url){
-  const host=url.split("/").slice(0,3).join("/");
+  const host=rlKey(url);
   while(Date.now()<(backoffH[host]||0)) await sleep(1000);
+  await rlTake(host, rlWeight(url, host));
   const ac=new AbortController(), to=setTimeout(()=>ac.abort(),20000);   // takılan istek kuyruğu kilitlemesin
   let r; try{ r=await fetch(url,{signal:ac.signal}); } finally { clearTimeout(to); }
   if(r.status===429 || r.status===418){ const ra=+r.headers.get("Retry-After"); const until=Date.now()+(ra>0?Math.min(ra,300)*1000:60000); backoffH[host]=until; backoff=Math.max(backoff,until); throw new Error("rate"); }
@@ -4058,7 +4087,7 @@ function rdBest(d){
   return best;
 }
 function rdList(){
-  return [...oxData.values()].map(d=>({d, b:rdBest(d)})).filter(x=>x.b)
+  return [...oxData.values()].map(d=>({d, b:rdBest(d)})).filter(x=>x.b && x.b.sc>=40)   // olumsuzluklar puanı 40 altına düşürdüyse gösterme
     .filter(x=> rdc.filt==="all" || (rdc.filt==="big" && x.b.tf!=="60") || (rdc.filt==="up" && x.b.r.dir>0))
     .sort((a,b)=>b.b.sc-a.b.sc);
 }
