@@ -1747,7 +1747,7 @@ function startPolling(m){ if(mode[m]==="rest") return; mode[m]="rest"; loadOpens
 let backoff=0; const backoffH={};   // sunucu başına bekleme (vadeli limiti dolunca spot durmasın)
 /* Binance istek ağırlığı sınırı: limitin ~%75'inde kendimiz yavaşlarız, böylece 429 ile tüm kuyruk 1 dakika durmaz.
    Vadeli 2400/dk, spot 6000/dk; /futures/data uçları ayrıca 1000 istek / 5 dk. */
-const RL={}, RL_CAP={"fapi":[1800,60000], "fdata":[750,300000], "spot":[4500,60000]};
+const RL={}, RL_CAP={"fapi":[1500,60000], "fdata":[600,300000], "spot":[4500,60000]};   // başka cihazlarda açık panolara da pay bırakılır
 function rlKey(url){ return url.includes("/futures/data/") ? "fdata" : url.includes("fapi.binance") ? "fapi" : "spot:"+url.split("/")[2]; }
 function rlWeight(url, key){
   const q=new URLSearchParams(url.split("?")[1]||""), lim=+q.get("limit")||0, sym=q.has("symbol");
@@ -1776,6 +1776,7 @@ async function rlTake(key, w){
 async function getJSON(url){
   const host=rlKey(url);
   while(Date.now()<(backoffH[host]||0)) await sleep(1000);
+  if(host==="fdata") await rlTake("fapi", 1);       // /futures/data istekleri vadeli limitinden de düşüyor
   await rlTake(host, rlWeight(url, host));
   const ac=new AbortController(), to=setTimeout(()=>ac.abort(),20000);   // takılan istek kuyruğu kilitlemesin
   let r; try{ r=await fetch(url,{signal:ac.signal}); } finally { clearTimeout(to); }
@@ -1864,7 +1865,8 @@ async function loadFundInfo(){ try{ const a=await api("f","/fundingInfo"); for(c
 async function loadFunding(){ try{ const a=await api("f","/premiumIndex"); for(const x of a){ const c=coins.get("f:"+x.symbol); if(c && x.lastFundingRate!=="") c.fund=+x.lastFundingRate*100; } futOK=true; }catch(e){} }
 async function loadOI(){
   const fl=[...coins.values()].filter(c=>c.m==="f" && /USD[TC]$/.test(c.sym));
-  await pool(fl, 4, async c=>{
+  await pool(fl, 2, async c=>{
+    await sleep(120);
     const a=await getJSON(`${FAPI}/futures/data/openInterestHist?symbol=${c.sym}&period=5m&limit=13`);
     if(Array.isArray(a) && a.length>=2){ const f=+a[0].sumOpenInterest, l=+a[a.length-1].sumOpenInterest; c.oiChg = f>0 ? (l/f-1)*100 : null; c.oiVal=+a[a.length-1].sumOpenInterestValue; futOK=true; }
   });
