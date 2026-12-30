@@ -687,6 +687,7 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
 .rdt td small{display:block;color:var(--muted);font-size:11px} tr.rdr{cursor:pointer} tr.rdr:hover{background:var(--bg)}
 .vy{display:block;font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap} .vy.up{color:var(--up)} .vy.down{color:var(--down)} .vy.warn{color:var(--warn)}
 @media (max-width:760px){ .mt.ktt.rdt{min-width:0} .rdt thead{display:none} .rdt tr.rdr{display:grid;grid-template-columns:1.2fr 1fr auto;gap:6px 10px;padding:10px 12px;border-bottom:1px solid var(--line)} .rdt tr.rdr td{border:0;padding:0;text-align:left} .rdt tr.rdr td.rdw{grid-column:1/-1;max-width:none} .rdt tr.rdr td::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em} .rdt tr.rdr td.rdw::before{display:none} .rdt tr.rdd{display:block} .rdt tr.rdd td{display:block} }
+.vye{display:block;font-size:10.5px;font-weight:400;color:var(--muted);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -920,7 +921,7 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
       <div class="ph">
         <h2 id="h-vol">Hacim Patlaması</h2>
         <div class="seg sm" role="group" aria-label="Hacim penceresi" id="vw"><button data-v="15">15 dk</button><button data-v="60">1 saat</button><button data-v="240">4 saat</button><button data-v="1440">24 saat</button></div>
-        <p class="help"><b>Nasıl okunur:</b> Kat yüksek + fiyat yerinde + alım ağır ("toplanıyor?") en ilginç durumdur: para giriyor ama fiyat henüz tepki vermemiş. Kat yüksek + fiyat çoktan yükselmiş ("hareket başladı") geç kalınmış olabilir. Kat yüksek + satış ağır + fiyat yerinde ("satış emiliyor") yönü belirsizdir, kırılımı bekle. Kat yüksek + fiyat düşmüş ("hacimli düşüş") panik ya da büyük satıcıdır. Yorum yalnızca 2 kat ve üstündeki, dolar hacmi yeterli olanlarda gösterilir. Kat: seçilen sürenin hacmi normalin kaç katı. 15 dk ve 1 saat son 24 saatin ortalamasıyla, 4 saat ve 24 saat son 7 günün ortalamasıyla karşılaştırılır. 3 kat turuncu, 5 kat ve üstü kırmızı. Dolar hacmi çok küçük olanlar renksiz gösterilir ve listenin altına iner.</p>
+        <p class="help"><b>Hesap:</b> 15 dk ve 1 saat için son 24 saatin, 4 saat ve 24 saat için son 7 günün ortalama hacmiyle karşılaştırılır (en yoğun %5'lik dilim hariç). 15 dk, 1 saat ve 4 saatte <b>saat etkisi</b> düzeltilir: hacim her gün 17:00-18:00 civarı (ABD açılışı) doğal olarak artar, gece azalır; kat, o coinin son 7 günde aynı saatteki hacmine göre verilir. İşlem sayısı az olan ya da dolar hacmi küçük patlamalar alta itilir. <b>Yorum</b> şunlara bakar: fiyat o coinin kendi olağan oynaklığına göre yerinde mi, hacmin yüzde kaçı alım, kapanış aralığın neresinde, ortalama işlem büyüklüğü (büyük oyuncu mu, kalabalık mı) ve vadelide açık pozisyon (AP) yeni pozisyon mu açılıyor, kapanıyor mu. Örneğin fiyat çıkarken AP düşüyorsa "short kapanışı"dır, gerçek alım değildir. <b>Nasıl okunur:</b> Kat yüksek + fiyat yerinde + alım ağır ("toplanıyor?") en ilginç durumdur: para giriyor ama fiyat henüz tepki vermemiş. Kat yüksek + fiyat çoktan yükselmiş ("hareket başladı") geç kalınmış olabilir. Kat yüksek + satış ağır + fiyat yerinde ("satış emiliyor") yönü belirsizdir, kırılımı bekle. Kat yüksek + fiyat düşmüş ("hacimli düşüş") panik ya da büyük satıcıdır. Yorum yalnızca 2 kat ve üstündeki, dolar hacmi yeterli olanlarda gösterilir. Kat: seçilen sürenin hacmi normalin kaç katı. 15 dk ve 1 saat son 24 saatin ortalamasıyla, 4 saat ve 24 saat son 7 günün ortalamasıyla karşılaştırılır. 3 kat turuncu, 5 kat ve üstü kırmızı. Dolar hacmi çok küçük olanlar renksiz gösterilir ve listenin altına iner.</p>
       </div>
       <div class="list">
         <div class="row head"><span>#</span><span>Coin</span><span>Hacim / normal</span><span>Fiyat</span><span>Kat</span></div>
@@ -1310,6 +1311,9 @@ function setMed(c, rows){
   if(c.k5.length){
     const nv=c.k5.map(r=>r[6]).sort((a,b)=>a-b), nk=nv.slice(0,Math.max(1,Math.floor(nv.length*0.95)));
     const na=nk.reduce((a,x)=>a+x,0)/nk.length; if(na>0) c.n5=na;
+    // tipik 5 dk fiyat hareketi (%): "fiyat yerinde mi" sorusu her coinin kendi oynaklığına göre
+    const rr=c.k5.filter(r=>r[1]>0).map(r=>Math.abs(r[2]/r[1]-1)*100).sort((a,b)=>a-b);
+    if(rr.length>=24) c.sig5=Math.max(0.05, rr[Math.floor(rr.length/2)]*1.25);
     let hi=-Infinity, lo=Infinity; for(const r of c.k5){ if(r[4]>hi) hi=r[4]; if(r[5]<lo) lo=r[5]; }
     c.hi24=hi; c.lo24=lo;
     const cl=c.k5.slice(-48).map(r=>r[2]), cl24=c.k5.map(r=>r[2]);
@@ -1325,6 +1329,9 @@ function setWeek(c, rows){
   if(v.length<24) return;
   const keep=v.slice(0, Math.max(1, Math.floor(v.length*0.95)));
   const avg=keep.reduce((s,x)=>s+x,0)/keep.length; if(avg>0) c.avgH=avg;
+  if(avg>0){ const cap=keep[keep.length-1], sum=Array(24).fill(0), cnt=Array(24).fill(0);
+    for(const r of rows){ if(+r[0]>=cur) continue; const h=(new Date(+r[0]).getUTCHours()+3)%24; sum[h]+=Math.min(+r[7],cap); cnt[h]++; }
+    c.hf=sum.map((x,h)=> cnt[h]>=4 ? Math.min(2.5,Math.max(0.5, 0.3+0.7*(x/cnt[h])/avg)) : 1); }
   let hi=-Infinity, lo=Infinity; for(const r of rows){ if(+r[2]>hi) hi=+r[2]; if(+r[3]<lo) lo=+r[3]; }
   if(isFinite(hi)) { c.hi7=hi; c.lo7=lo; }
 }
@@ -1398,40 +1405,81 @@ function chg(c, mins){
 /* Hacim oranı.
    15 dk ve 1 saat: son dakikaların hacmi / son 24 saatin ortalama hacmi.
    4 saat ve 24 saat: son 60 dk (1 dk mumlar) + öncesi (5 dk mumlar) / son 7 günün ortalama saatlik hacmi. */
+/* saat etkisi: pencerenin kapsadığı dakikaların Türkiye saatine göre ortalama çarpanı */
+function hourF(c, t0, t1){
+  if(!c.hf) return 1; let s=0, n=0;
+  for(let t=t0; t<t1; t+=300000){ s+=c.hf[(new Date(t).getUTCHours()+3)%24]; n++; }
+  return n ? s/n : 1;
+}
 function volInfo(c, w){
   const cur=Math.floor(Date.now()/60000)*60000;
   const done=c.k.filter(r=>r[0]<cur);
+  let v, tb, n, hi=-Infinity, lo=Infinity, o, cl, mins, baseRaw;
   if(w<=60){
     if(!c.med5 || done.length<w) return null;
     const last=done[done.length-1]; if(cur-last[0]>3*60000) return null;
-    const win=done.slice(-w); const v=win.reduce((s,r)=>s+r[3],0);
-    const tb=win.reduce((s,r)=>s+(r[7]||0),0);
-    return { r: v/(c.med5*w/5), v, p: win[0][1]>0 ? (last[2]/win[0][1]-1)*100 : 0, b: v>0&&tb>0 ? tb/v : null };
+    const win=done.slice(-w); v=0; tb=0; n=0;
+    for(const r of win){ v+=r[3]; tb+=r[7]||0; n+=r[6]||0; if(r[4]>hi) hi=r[4]; if(r[5]<lo) lo=r[5]; }
+    o=win[0][1]; cl=last[2]; mins=w; baseRaw=c.med5*w/5;
+  } else {
+    if(!c.avgH || !c.k5 || done.length<60) return null;
+    const last=done[done.length-1]; if(cur-last[0]>3*60000) return null;
+    const recent=done.slice(-60), t1=recent[0][0], start=cur-w*60000;
+    v=0; tb=0; n=0; mins=60;
+    for(const r of recent){ v+=r[3]; tb+=r[7]||0; n+=r[6]||0; if(r[4]>hi) hi=r[4]; if(r[5]<lo) lo=r[5]; }
+    let first=null;
+    for(const r of c.k5){ if(r[0]>=start && r[0]+300000<=t1){ v+=r[3]; tb+=r[7]||0; n+=r[6]||0; mins+=5; if(r[4]>hi) hi=r[4]; if(r[5]<lo) lo=r[5]; if(!first) first=r; } }
+    if(mins<w*0.9) return null;
+    o=first?first[1]:recent[0][1]; cl=last[2]; baseRaw=c.avgH*mins/60;
   }
-  if(!c.avgH || !c.k5 || done.length<60) return null;
-  const last=done[done.length-1]; if(cur-last[0]>3*60000) return null;
-  const recent=done.slice(-60), t1=recent[0][0], start=cur-w*60000;
-  let v=recent.reduce((s,r)=>s+r[3],0), mins=60;
-  let tb=recent.reduce((s,r)=>s+(r[7]||0),0);
-  for(const r of c.k5){ if(r[0]>=start && r[0]+300000<=t1){ v+=r[3]; tb+=r[7]||0; mins+=5; } }
-  if(mins<w*0.9) return null;
-  const p=chg(c,w);
-  return { r: v/(c.avgH*mins/60), v, p: p==null?0:p, b: v>0&&tb>0 ? tb/v : null };
+  const hf = w<=240 ? hourF(c, cur-mins*60000, cur) : 1;   // 24 saatlik pencerede saat etkisi yok
+  const base = baseRaw*hf, p = w>60 ? (chg(c,w) ?? (o>0?(cl/o-1)*100:0)) : (o>0 ? (cl/o-1)*100 : 0);
+  const nBase = c.n5 ? c.n5*mins/5*hf : null;
+  return { r: v/base, rRaw: v/baseRaw, hf, v, p, b: v>0&&tb>0 ? tb/v : null, n,
+    nr: nBase ? n/nBase : null,                                         // işlem sayısı normalin kaç katı
+    sz: (c.n5 && n>0 && c.med5) ? (v/n)/(c.med5/c.n5) : null,          // ortalama işlem büyüklüğü normalin kaç katı
+    cp: hi>lo ? (cl-lo)/(hi-lo) : 0.5,                                  // kapanış pencere aralığının neresinde (0 dip, 1 tepe)
+    rng: lo>0 ? (hi/lo-1)*100 : 0,
+    typ: (c.sig5||0.3)*Math.sqrt(Math.max(1,mins/5)) };               // bu coinde bu sürede tipik fiyat hareketi (%)
 }
 const VOL_MIN = {15:50000, 60:150000, 240:500000, 1440:2000000};
-/* hacim patlamasının yorumu: fiyat ne yaptı, hacmi kim yaptı */
-function volYorum(x, w, low){
+/* hacim patlamasının yorumu: fiyat ne yaptı (coinin kendi oynaklığına göre), hacmi kim yaptı (alım payı, işlem büyüklüğü),
+   vadelide açık pozisyon (yeni pozisyon mu, kapanan pozisyon mu) ve kapanış aralığın neresinde */
+function volYorum(x, w, low, c){
   if(low || x.r<2) return null;
-  const lim = w<=15?1:w<=60?1.5:w<=240?3:5, b=x.b, bp=b!=null?Math.round(b*100):null, p=x.p;
-  if(Math.abs(p)<lim){
-    if(b!=null && b>=0.55) return {l:`toplanıyor? · alım %${bp}`, c:"up", t:"Hacim büyük, fiyat yerinde ve alım ağır basıyor: biri sessizce topluyor olabilir. Patlamaya Hazır tablosuna bak."};
-    if(b!=null && b<=0.45) return {l:`satış emiliyor · alım %${bp}`, c:"warn", t:"Hacim büyük, satış ağır basıyor ama fiyat düşmüyor: satışları biri karşılıyor ya da dağıtım yapılıyor. Yönü kırılım belirler."};
-    return {l:"fiyat yerinde, yön belirsiz", c:"", t:"Hacim büyük ama alım ve satış dengede, fiyat oynamadı. Bekle, kırılımı izle."};
+  const b=x.b, bp=b!=null?Math.round(b*100):null, p=x.p, typ=Math.max(0.3, x.typ||1);
+  const flat=Math.abs(p)<typ, oi = c && c.m==="f" && c.oiChg!=null ? c.oiChg : null;
+  const ev=[]; if(bp!=null) ev.push(`alım %${bp}`);
+  if(x.sz!=null){ if(x.sz>=1.4) ev.push(`büyük işlemler ${nf1.format(x.sz)}x`); else if(x.sz<=0.7) ev.push("küçük işlemler"); }
+  if(oi!=null && Math.abs(oi)>=1) ev.push(`AP ${oi>0?"+":""}${nf1.format(oi)}%`);
+  if(x.hf>=1.3) ev.push("yoğun saat");
+  const R=(l,cl,t)=>({l, c:cl, t, ev});
+  if(!flat && p>0){
+    if(oi!=null && oi<=-1.5) return R("short kapanışı","warn","Fiyat çıkarken vadelide açık pozisyon azalıyor: yükseliş büyük ölçüde açığa satanların pozisyon kapatmasından geliyor. Yeni alım zayıf olabilir, kalıcılığı şüpheli.");
+    if(b!=null && b<0.48) return R("yükseliş satışa çarpıyor","warn","Fiyat çıktı ama hacmin çoğu satış: yukarıda satıcı var, yükseliş geri verilebilir.");
+    if(oi!=null && oi>=1.5 && (b==null||b>=0.52)) return R("yeni para ile yükseliş","up","Fiyat, alım ve açık pozisyon birlikte artıyor: yeni pozisyonlar açılıyor. Hareket başlamış; geç kalınmış olabilir, geri çekilme beklemek daha sağlıklı.");
+    if(x.sz!=null && x.sz<=0.7 && x.nr!=null && x.nr>=3) return R("kalabalık giriş","warn","Çok sayıda küçük işlemle sert yükseliş: küçük yatırımcı ve botlar koşuyor (FOMO). Bu tür hareketler hızlı geri dönebilir.");
+    return R("hareket başladı","up","Hacimli yükseliş başlamış. Erken giriş fırsatı geçmiş olabilir; geri çekilme beklemek daha sağlıklı.");
   }
-  if(p>0) return b!=null && b<0.5 ? {l:`yükseliş, alım zayıf %${bp}`, c:"warn", t:"Fiyat çıktı ama hacmin çoğu satış: yükseliş satışa dönüşebilir, dikkat."}
-                                  : {l:"hareket başladı", c:"up", t:"Hacimli yükseliş başlamış. Erken giriş fırsatı geçmiş olabilir; geri çekilme beklemek daha sağlıklı."};
-  return b!=null && b>0.5 ? {l:`düşüşte alım %${bp}`, c:"", t:"Fiyat düştü ama hacmin çoğu alım: dipten toplama olabilir, teyit bekle."}
-                          : {l:"hacimli düşüş", c:"down", t:"Hacimli düşüş: panik ya da büyük satıcı var."};
+  if(!flat && p<0){
+    if(oi!=null && oi<=-1.5) return R("long tasfiyesi","down","Fiyat düşerken açık pozisyon azalıyor: kaldıraçlı alıcılar kapatıyor ya da zorla kapatılıyor. Tasfiye bitince tepki gelebilir, ama dönüş teyidi bekle.");
+    if(b!=null && b>=0.55) return R("düşüşte toplama","","Fiyat düştü ama hacmin çoğu alım: düşüşü karşılayan alıcılar var. Dönüş için fiyatın toparlanmasını bekle.");
+    if(oi!=null && oi>=1.5) return R("açığa satış girişi","down","Fiyat düşerken açık pozisyon artıyor: yeni açığa satışlar açılıyor. Düşüş baskısı sürebilir.");
+    return R("hacimli düşüş","down","Hacimli düşüş: panik ya da büyük satıcı var.");
+  }
+  // fiyat yerinde: toplama mı, dağıtım mı, savaş mı
+  if(b!=null && b>=0.55){
+    let sc=1; if(x.cp>=0.5) sc++; if(x.cp<0.3) sc--; if(oi!=null && oi>=1) sc++; if(x.sz!=null && x.sz>=1.3) sc++;
+    if(x.cp<0.3) return R("alım emiliyor","warn",`Alım ağır basıyor (%${bp}) ama fiyat itilemiyor, aralığın dibinde kapanıyor: yukarıda büyük satıcı alımları karşılıyor olabilir. Toplama değil dağıtım da olabilir.`);
+    return R(sc>=3?"toplanıyor (güçlü)":"toplanıyor","up",`Hacim büyük, fiyat yerinde, alım ağır basıyor (%${bp})${x.cp>=0.5?", kapanış aralığın üst yarısında":""}${oi!=null&&oi>=1?", açık pozisyon artıyor":""}${x.sz!=null&&x.sz>=1.3?", ortalama işlem büyük (büyük oyuncular)":""}. Sessiz toplama işareti. Patlamaya Hazır tablosuna ve kırılım seviyesine bak.`);
+  }
+  if(b!=null && b<=0.45){
+    if(x.cp>=0.5) return R("satış emiliyor","",`Satış ağır basıyor (alım %${bp}) ama fiyat düşmüyor, aralığın üst yarısında kapanıyor: aşağıda biri satışları topluyor. Olumlu olabilir; yönü kırılım belirler.`);
+    return R("sessiz dağıtım","down",`Satış ağır basıyor (alım %${bp}), fiyat aralığın alt yarısında: büyük oyuncular yavaş yavaş satıyor olabilir.`);
+  }
+  if(oi!=null && oi>=2) return R("pozisyon birikiyor","warn","Fiyat yerinde, alım-satım dengede ama vadelide açık pozisyon artıyor: iki taraf da pozisyon büyütüyor. Sert bir hareket gelebilir, yönü belirsiz.");
+  if(x.rng>=2.5*typ) return R("iki taraflı savaş","","Hacim büyük, fiyat geniş bir aralıkta gidip gelmiş ama sonuçta yerinde: alıcı ve satıcı çarpışıyor. Kazananı kırılım belirler.");
+  return R("yön belirsiz","","Hacim büyük ama alım ve satım dengede, fiyat oynamadı. Bekle, kırılımı izle.");
 }
 const tfName = t => t===1440 ? "24 saat" : t===240 ? "4 saat" : t===60 ? "1 saat" : t+" dk";
 const tfIn = t => t===1440 ? "24 saatteki" : t===240 ? "4 saatteki" : t===60 ? "1 saatteki" : t+" dakikadaki";
@@ -1486,12 +1534,13 @@ function render(){
   const vol=[];
   for(const c of all){ if(!pass(c)) continue; const x=volInfo(c,st.vw); if(x) vol.push({c,x}); }
   const minWin = VOL_MIN[st.vw] || 50000; // bundan az dolar hacimli patlamalar küçük taban etkisidir, alta itilir
-  for(const it of vol) it.low = it.x.v < minWin;
+  for(const it of vol) it.low = it.x.v < minWin || (it.x.n>0 && it.x.n < (st.vw<=15?40:st.vw<=60?100:300));   // az işlem: tek bir büyük emir oranı şişirir
   vol.sort((a,b)=> (a.low-b.low) || (b.x.r-a.x.r));
   renderList(PV, vol.map(it=>({c:it.c, upd:el=>{
     el.querySelector(".x1").innerHTML=money(it.x.v)+`<small>normal ${money(it.x.v/it.x.r)}</small>`;
-    const p=el.querySelector(".x2"), vy=volYorum(it.x, st.vw, it.low); p.innerHTML=pct(it.x.p)+(vy?`<small class="vy ${vy.c}" title="${vy.t}">${vy.l}</small>`:""); p.className="num txt x2 "+(it.x.p>0?"up":it.x.p<0?"down":"");
-    const k=el.querySelector(".x3"); k.textContent=nf1.format(it.x.r)+"x"; k.className="kat x3"+(it.low?"":it.x.r>=5?" hot":it.x.r>=3?" warm":""); k.title = it.low ? "Dolar hacmi düşük olduğu için oran yanıltıcı olabilir" : "";
+    const p=el.querySelector(".x2"), vy=volYorum(it.x, st.vw, it.low, it.c); p.innerHTML=pct(it.x.p)+(vy?`<small class="vy ${vy.c}" title="${vy.t}">${vy.l}</small>${vy.ev.length?`<small class="vye">${vy.ev.slice(0,3).join(" · ")}</small>`:""}`:""); p.className="num txt x2 "+(it.x.p>0?"up":it.x.p<0?"down":"");
+    const k=el.querySelector(".x3"); k.textContent=nf1.format(it.x.r)+"x"; k.className="kat x3"+(it.low?"":it.x.r>=5?" hot":it.x.r>=3?" warm":"");
+    k.title = it.low ? "Dolar hacmi ya da işlem sayısı düşük olduğu için oran yanıltıcı olabilir" : (Math.abs(it.x.hf-1)>=0.1 ? `Saate göre düzeltilmiş. Bu saatte hacim normalde ${nf1.format(it.x.hf)} kat; düzeltmesiz oran ${nf1.format(it.x.rRaw)}x.` : "");
   }})));
 
   // 3) Vadeli göstergeler
