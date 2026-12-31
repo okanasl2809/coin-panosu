@@ -687,7 +687,18 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
 .rdt td small{display:block;color:var(--muted);font-size:11px} tr.rdr{cursor:pointer} tr.rdr:hover{background:var(--bg)}
 .vy{display:block;font-size:11px;font-weight:500;color:var(--muted);white-space:nowrap} .vy.up{color:var(--up)} .vy.down{color:var(--down)} .vy.warn{color:var(--warn)}
 @media (max-width:760px){ .mt.ktt.rdt{min-width:0} .rdt thead{display:none} .rdt tr.rdr{display:grid;grid-template-columns:1.2fr 1fr auto;gap:6px 10px;padding:10px 12px;border-bottom:1px solid var(--line)} .rdt tr.rdr td{border:0;padding:0;text-align:left} .rdt tr.rdr td.rdw{grid-column:1/-1;max-width:none} .rdt tr.rdr td::before{content:attr(data-l);display:block;font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em} .rdt tr.rdr td.rdw::before{display:none} .rdt tr.rdd{display:block} .rdt tr.rdd td{display:block} }
-.vye{display:block;font-size:10.5px;font-weight:400;color:var(--muted);white-space:nowrap}
+.p-vol .row .x4{grid-column:2/-1;grid-row:2;display:flex;flex-direction:column;gap:4px;min-width:0;margin-top:-2px}
+.vzh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.vzh .vy{font:600 13.5px var(--sans);white-space:normal;display:inline}
+.vzh .vye{font:12.5px var(--sans);color:var(--muted);white-space:normal}
+.vzs{display:flex;flex-wrap:wrap;gap:4px}
+.vzc{font-style:normal;font:12px var(--sans);padding:2px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.vzc b{font:600 12px var(--mono)} .vzc.cur{outline:1.5px solid var(--accent);outline-offset:-1px}
+.vzc.acc{background:var(--up-bg);color:var(--up);border-color:transparent} .vzc.up{background:var(--up-bg);color:var(--up);border-color:transparent;font-weight:600}
+.vzc.dist{color:var(--warn);border-color:var(--warn)} .vzc.down{background:var(--down-bg);color:var(--down);border-color:transparent}
+.vzc.calm,.vzc.na{opacity:.6}
+.vzg{font:13px/1.35 var(--sans);color:var(--text,inherit)} .vzg.up{color:var(--up)} .vzg.down{color:var(--down)} .vzg.warn{color:var(--warn)}
+.p-vol .row .x2{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1997,6 +2008,55 @@ const tfIn = t => t===1440 ? "24 saatteki" : t===240 ? "4 saatteki" : t===60 ? "
 
 /* ---------- liste çizimi (sıra değişince kayarak) ---------- */
 function symCell(c){ const f=c.m==="f"; return `<span class="sym"><b>${c.base}</b><span class="q">/${c.quote}</span><span class="tag${f?" v":""}">${f?"VADELİ":"SPOT"}</span></span>`; }
+/* ---------- zaman dilimleri arası hacim durumu ---------- */
+const VW=[15,60,240,1440], VW_L={15:"15 dk",60:"1 sa",240:"4 sa",1440:"24 sa"}, VW_HOT={15:3,60:2.5,240:1.8,1440:1.5};
+function volLow(x, w){ return x.v < (VOL_MIN[w]||50000) || (x.n>0 && x.n < (w<=15?40:w<=60?100:300)); }
+function volGrp(l){
+  if(!l) return "";
+  if(/^toplanıyor|satış emiliyor|düşüşte toplama/.test(l)) return "acc";
+  if(/hareket başladı|yeni para|kalabalık|short kapanışı/.test(l)) return "up";
+  if(/dağıtım|alım emiliyor|satışa çarpıyor/.test(l)) return "dist";
+  if(/düşüş|tasfiye|açığa satış/.test(l)) return "down";
+  return "mix";
+}
+function volGecis(R){
+  // R[w] = {x, y (yorum), g (grup), hot}
+  const g=w=>R[w]&&R[w].g, h=w=>R[w]&&R[w].hot, r=w=>R[w]?R[w].x.r:0;
+  // önce evre değişimi (uzun dilim → kısa dilim)
+  for(const [lw,sw] of [[240,60],[60,15]]){
+    const L=g(lw), S=g(sw); if(!L||!S || !h(lw)) continue;
+    const LIK={60:"1 saatlik",240:"4 saatlik"}, DE={15:"son 15 dakikada",60:"son 1 saatte"}, DIR={60:"1 saattir",240:"4 saattir"};
+    const ll=LIK[lw], sl=DE[sw], ld=DIR[lw];
+    if(L==="acc" && S==="up") return {c:"up", t:`${ll} toplamadan sonra ${sl} harekete geçti: kırılım başlıyor olabilir.`};
+    if(L==="up" && (S==="dist"||S==="down")) return {c:"warn", t:`${ll} yükselişin ardından ${sl} satış geliyor: kâr satışı olabilir.`};
+    if(L==="up" && (S==="acc"||S==="mix") && h(sw)) return {c:"", t:`${ll} yükseliş ${sl} duruldu, fiyat dengeleniyor.`};
+    if(L==="acc" && S==="acc" && h(sw)) return {c:"up", t:`Toplama ${ld} sürüyor, ${sl} ${sw===60?"de":"da"} devam ediyor.`};
+    if(L==="dist" && S==="down") return {c:"down", t:`${ll} dağıtımdan sonra ${sl} düşüşe geçti.`};
+    if(L==="down" && S==="acc" && h(sw)) return {c:"", t:`${ll} düşüşün ardından ${sl} alım geliyor: dip arayışı.`};
+    if(L==="dist" && S==="dist" && h(sw)) return {c:"down", t:`Satış baskısı ${ld} sürüyor.`};
+  }
+  // sonra yayılma: hacim nerede başladı, nereye yayılıyor
+  if(h(15) && !h(60)) return {c:"", t:"Yeni başladı: yalnız son 15 dakikada. Sürerse 1 saate yayılır; tek seferlik de olabilir."};
+  if(h(15) && h(60) && !h(240)) return {c:"", t:"Son 1 saattir sürüyor, 4 saate yayılıyor: ilgi artıyor."};
+  if(h(60) && h(240) && !h(1440)) return {c:"", t:"Birkaç saattir süren yüksek hacim."};
+  if(h(240) && h(1440)) return {c:"", t:"Gün boyu süren yüksek hacim: kalıcı ilgi var."};
+  if(!h(15) && h(60) && r(15)<r(60)/2) return {c:"", t:"Patlama bir saat içinde oldu, şimdi soğuyor."};
+  if(!h(15) && !h(60) && h(240)) return {c:"", t:"Birkaç saat önce yoğundu, şu an sakin."};
+  if(!h(15) && !h(60) && !h(240) && h(1440)) return {c:"", t:"Gün içinde yoğun hacim vardı, şu an sakin."};
+  return null;
+}
+function volZaman(c, w, x, low){
+  const R={};
+  for(const k of VW){ const xx = k===w ? x : volInfo(c,k); if(!xx) continue;
+    const lw = k===w ? low : volLow(xx,k), y = volYorum(xx, k, lw, c);
+    R[k]={x:xx, y, g: y?volGrp(y.l):"", hot: !lw && xx.r>=VW_HOT[k]}; }
+  const me=R[w] && R[w].y;
+  const head = me ? `<span class="vy ${me.c}" title="${me.t}">${me.l}</span>${me.ev.length?`<span class="vye">${me.ev.slice(0,3).join(" · ")}</span>`:""}` : "";
+  const chips = VW.map(k=>{ const q=R[k]; if(!q) return `<i class="vzc na">${VW_L[k]} –</i>`;
+    return `<i class="vzc ${q.x.r<1.3?"calm":q.g||"mix"}${k===w?" cur":""}" title="${VW_L[k]}: hacim normalin ${nf1.format(q.x.r)} katı, fiyat ${pct(q.x.p)}${q.y?" · "+q.y.l:""}">${VW_L[k]} <b>${nf1.format(q.x.r)}x</b>${q.y?` ${q.y.l.replace(/ \(güçlü\)/,"+")}`:""}</i>`; }).join("");
+  const gc = volGecis(R);
+  return `<span class="vzh">${head}</span><span class="vzs">${chips}</span>${gc?`<span class="vzg ${gc.c}">${gc.t}</span>`:""}`;
+}
 function makePanel(id, cells, flash, emptyMsg){
   const P={ rows:$("rows-"+id), more:$("more-"+id), els:new Map(), prev:new Map(), limit:30, flash, emptyMsg,
     build(c){ const a=document.createElement("a"); a.className="row"; a.target="_blank"; a.rel="noopener"; a.href=tvUrl(c); a.innerHTML=`<span class="rank"></span>${symCell(c)}${cells}`;
@@ -2005,7 +2065,7 @@ function makePanel(id, cells, flash, emptyMsg){
   return P;
 }
 const PR = makePanel("rise",`<span class="num x1"></span><span class="chg x2"></span>`, true, ()=>anyPrice()?"Eşleşen coin yok.":"Fiyatlar bekleniyor…");
-const PV = makePanel("vol",`<span class="num x1"></span><span class="num txt x2"></span><span class="kat x3"></span>`, true, ()=>!ready?`Hacim geçmişi yükleniyor (${loaded}/${coins.size})…`:(st.vw>=240 && weekLoaded<coins.size)?`7 günlük hacim verisi yükleniyor (${weekLoaded}/${coins.size}). 4 saat ve 24 saat birkaç dakika içinde dolar.`:"Eşleşen coin yok.");
+const PV = makePanel("vol",`<span class="num x1"></span><span class="num txt x2"></span><span class="kat x3"></span><span class="vyz x4"></span>`, true, ()=>!ready?`Hacim geçmişi yükleniyor (${loaded}/${coins.size})…`:(st.vw>=240 && weekLoaded<coins.size)?`7 günlük hacim verisi yükleniyor (${weekLoaded}/${coins.size}). 4 saat ve 24 saat birkaç dakika içinde dolar.`:"Eşleşen coin yok.");
 const PF = makePanel("fut",`<span class="num txt x1"></span><span class="chg x2"></span><span class="num txt x3"></span>`, false, ()=>futOK?"Eşleşen coin yok.":"Vadeli verileri yükleniyor…");
 const PS = makePanel("rs",`<span class="num txt x1"></span><span class="chg x2"></span>`, false, ()=>anyPrice()?"Eşleşen coin yok.":"Fiyatlar bekleniyor…");
 function anyPrice(){ for(const c of coins.values()) if(c.price!=null) return true; return false; }
@@ -2049,7 +2109,8 @@ function render(){
   vol.sort((a,b)=> (a.low-b.low) || (b.x.r-a.x.r));
   renderList(PV, vol.map(it=>({c:it.c, upd:el=>{
     el.querySelector(".x1").innerHTML=money(it.x.v)+`<small>normal ${money(it.x.v/it.x.r)}</small>`;
-    const p=el.querySelector(".x2"), vy=volYorum(it.x, st.vw, it.low, it.c); p.innerHTML=pct(it.x.p)+(vy?`<small class="vy ${vy.c}" title="${vy.t}">${vy.l}</small>${vy.ev.length?`<small class="vye">${vy.ev.slice(0,3).join(" · ")}</small>`:""}`:""); p.className="num txt x2 "+(it.x.p>0?"up":it.x.p<0?"down":"");
+    const p=el.querySelector(".x2"); p.textContent=pct(it.x.p); p.className="num txt x2 "+(it.x.p>0?"up":it.x.p<0?"down":"");
+    el.querySelector(".x4").innerHTML = volZaman(it.c, st.vw, it.x, it.low);
     const k=el.querySelector(".x3"); k.textContent=nf1.format(it.x.r)+"x"; k.className="kat x3"+(it.low?"":it.x.r>=5?" hot":it.x.r>=3?" warm":"");
     k.title = it.low ? "Dolar hacmi ya da işlem sayısı düşük olduğu için oran yanıltıcı olabilir" : (Math.abs(it.x.hf-1)>=0.1 ? `Saate göre düzeltilmiş. Bu saatte hacim normalde ${nf1.format(it.x.hf)} kat; düzeltmesiz oran ${nf1.format(it.x.rRaw)}x.` : "");
   }})));
