@@ -2037,7 +2037,7 @@ function volGecis(R){
   }
   // sonra yayılma: hacim nerede başladı, nereye yayılıyor
   if(h(15) && !h(60)) return {c:"", t:"Yeni başladı: yalnız son 15 dakikada. Sürerse 1 saate yayılır; tek seferlik de olabilir."};
-  if(h(15) && h(60) && !h(240)) return {c:"", t:"Son 1 saattir sürüyor, 4 saate yayılıyor: ilgi artıyor."};
+  if(h(15) && h(60) && !h(240)) return {c:"", t: R[240] ? "Son 1 saattir sürüyor, 4 saate yayılıyor: ilgi artıyor." : "Son 1 saattir sürüyor."};
   if(h(60) && h(240) && !h(1440)) return {c:"", t:"Birkaç saattir süren yüksek hacim."};
   if(h(240) && h(1440)) return {c:"", t:"Gün boyu süren yüksek hacim: kalıcı ilgi var."};
   if(!h(15) && h(60) && r(15)<r(60)/2) return {c:"", t:"Patlama bir saat içinde oldu, şimdi soğuyor."};
