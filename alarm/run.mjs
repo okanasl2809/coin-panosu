@@ -7,6 +7,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { execSync } from "child_process";
 import { createWhale, fmtUsd } from "./balina.mjs";
+import { createHacim } from "./hacim.mjs";
 const require = createRequire(import.meta.url);
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const V7 = require(path.join(DIR, "..", "v7.js"));
@@ -84,6 +85,8 @@ async function loadList() {
   listT = Date.now();
 }
 
+const volSyms = () => Object.keys(vol24);   // hacme göre sıralı tüm USDT coinleri (hacim takibi için)
+
 /* ---------- v7 hesabı (bir tur) ---------- */
 async function tick() {
   now = Date.now();
@@ -156,11 +159,12 @@ function weekId(t) { const d = new Date(t); d.setUTCHours(0, 0, 0, 0); d.setUTCD
 function save() {
   for (const k in state.seen) if (Date.now() - state.seen[k] > 10 * 864e5) delete state.seen[k];
   state.whale = (state.whale || []).filter(x => Date.now() - x.t < 3 * 864e5).slice(0, 200);
+  state.hacim = (state.hacim || []).filter(x => Date.now() - x.t < 3 * 864e5).slice(0, 200);
   fs.mkdirSync(path.dirname(STATE_F), { recursive: true }); fs.writeFileSync(STATE_F, JSON.stringify(state));
 }
 function publish() {
   const pub = { v: 1, hafta: weekId(Date.now()), surekli: LOOP, btcUp: state.btcUp, tg: !!(tok && chat), coins: syms.length, tfs: CFG.zaman_dilimleri || [], pump: !!CFG.pump_radari,
-    canli: whale ? whale.stats().msgs > 0 : null, feed: state.feed.slice(0, 100), open: Object.values(state.openByTf).flat().map(({ close, ...o }) => o), balina: (state.whale || []).slice(0, 60) };
+    canli: whale ? whale.stats().msgs > 0 : null, feed: state.feed.slice(0, 100), open: Object.values(state.openByTf).flat().map(({ close, ...o }) => o), balina: (state.whale || []).slice(0, 60), hacim: (state.hacim || []).slice(0, 60) };
   let old = null; try { old = JSON.parse(fs.readFileSync(PUB_F, "utf8")); delete old.upd; } catch (e) {}
   if (JSON.stringify(old) === JSON.stringify(JSON.parse(JSON.stringify(pub)))) return;
   fs.mkdirSync(path.dirname(PUB_F), { recursive: true }); fs.writeFileSync(PUB_F, JSON.stringify({ upd: Date.now(), ...pub }));
@@ -180,10 +184,10 @@ function tickDue() {
   if (CFG.sabah_ozeti) { const tr = new Date(n + 3 * 36e5); if (tr.getUTCHours() >= (CFG.sabah_ozeti_saati_tr ?? 9) && state.brief !== tr.toISOString().slice(0, 10)) return true; }
   return false;
 }
-let whale = null;
+let whale = null, hacim = null;
 async function main() {
   console.log(`Mod: ${LOOP ? "sürekli" : "tek tur"} · Telegram ${tok && chat ? "bağlı" : "anahtar yok"}`);
-  if (tok && chat && !state.tgHello) { state.tgHello = true; tg("✅ Bulut alarmı bağlandı. Bilgisayarın kapalıyken de v7 sinyalleri (AL, SAT, STOP, kâr kilidi, pump), yüklü alımlar, büyük alım emirleri ve her sabah 09:00 özeti buraya gelecek."); }
+  if (tok && chat && !state.tgHello) { state.tgHello = true; tg("✅ Bulut alarmı bağlandı. Bilgisayarın kapalıyken de hacim artışları (toplama, dağıtım, hareket başladı, zaman dilimleri arası geçiş), v7 sinyalleri (AL, SAT, STOP, kâr kilidi, pump), yüklü alımlar, büyük alım emirleri ve her sabah 09:00 özeti buraya gelecek."); }
   await loadList();
   const W = CFG.balina || {};
   if (LOOP && W.acik !== false && globalThis.WebSocket) {
@@ -192,12 +196,18 @@ async function main() {
     whale.start();
     console.log(`Balina takibi: ${wsyms.length} coin canlı işlemler, ilk ${W.duvar_coin || 15} coinde emir defteri`);
   }
+  const H = CFG.hacim || {};
+  if (LOOP && H.acik !== false) {
+    hacim = createHacim({ cfg: H, api, tv, fmt, pct, fmtUsd, state, notify: (text, rec) => { tg(text); state.hacim = [rec, ...(state.hacim || [])].slice(0, 200); } });
+    console.log(`Hacim takibi: ilk ${H.coin_sayisi || 150} coin, her dakika`);
+  }
   try { await tick(); } catch (e) { console.log("tur hatası", e.message); }
   save(); publish();
   if (!LOOP) { await drain(); return; }
   let nextWall = Date.now() + 20000, nextPub = Date.now() + 90000, lastTry = 0;
   while (Date.now() < DEADLINE) {
     if (whale && Date.now() >= nextWall) { await whale.wallScan(); nextWall = Date.now() + (W.duvar_sn || 60) * 1000; }
+    if (hacim) { try { await loadList(); await hacim.tick(syms.length >= (H.coin_sayisi || 150) ? syms : volSyms()); } catch (e) { console.log("hacim hatası", e.message); } }
     if (tickDue() && Date.now() - lastTry > 60000) {
       lastTry = Date.now();
       try { await tick(); } catch (e) { console.log("tur hatası", e.message); }

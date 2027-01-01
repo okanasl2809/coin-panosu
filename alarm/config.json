@@ -1,5 +1,5 @@
 {
-  "aciklama": "Bulut alarmı ayarları. 'otomatik_ilk' = 24 saatlik hacme göre en büyük kaç USDT coini izlensin. 'ekstra' listesine istediğin coinleri yaz (örn. \"PEPEUSDT\"). Zaman dilimleri: 60 = 1 saat, 240 = 4 saat, D = günlük. 'balina': yüklü alım/satım ve büyük alış emri takibi; min_usd = en küçük işlem büyüklüğü (dolar), oran = coinin 24 saatlik hacminin bu oranı eşik sayılır (büyük olan geçerli).",
+  "aciklama": "Bulut alarmı ayarları. 'otomatik_ilk' = 24 saatlik hacme göre en büyük kaç USDT coini izlensin. 'ekstra' listesine istediğin coinleri yaz (örn. \"PEPEUSDT\"). Zaman dilimleri: 60 = 1 saat, 240 = 4 saat, D = günlük. 'balina': yüklü alım/satım ve büyük alış emri takibi; min_usd = en küçük işlem büyüklüğü (dolar), oran = coinin 24 saatlik hacminin bu oranı eşik sayılır (büyük olan geçerli). 'hacim': bulutta hacim artışı takibi; esik_15/60/240 = normalin kaç katında mesaj gelsin, min_usd_* = o süredeki en küçük dolar hacmi, bekleme_dk = aynı coin için tekrar mesaj arası, sadece_yukari = true yapılırsa dağıtım ve düşüş mesajları gelmez, en_fazla_saatte = saatte en çok mesaj.",
   "otomatik_ilk": 80,
   "ekstra": [],
   "haric": [],
@@ -28,5 +28,18 @@
     "duvar_bekleme_dk": 60,
     "duvar_kat": 5,
     "duvar_tur_mesaj": 2
+  },
+  "hacim": {
+    "acik": true,
+    "coin_sayisi": 150,
+    "esik_15": 8,
+    "esik_60": 5,
+    "esik_240": 3,
+    "min_usd_15": 150000,
+    "min_usd_60": 300000,
+    "min_usd_240": 1000000,
+    "bekleme_dk": 90,
+    "sadece_yukari": false,
+    "en_fazla_saatte": 12
   }
 }
