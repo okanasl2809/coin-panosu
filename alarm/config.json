@@ -1,9 +1,10 @@
 {
-  "aciklama": "Bulut alarmı ayarları. 'otomatik_ilk' = 24 saatlik hacme göre en büyük kaç USDT coini izlensin. 'ekstra' listesine istediğin coinleri yaz (örn. \"PEPEUSDT\"). Zaman dilimleri: 60 = 1 saat, 240 = 4 saat, D = günlük. 'balina': yüklü alım/satım ve büyük alış emri takibi; min_usd = en küçük işlem büyüklüğü (dolar), oran = coinin 24 saatlik hacminin bu oranı eşik sayılır (büyük olan geçerli). 'hacim': bulutta hacim artışı takibi; esik_15/60/240 = normalin kaç katında mesaj gelsin, min_usd_* = o süredeki en küçük dolar hacmi, bekleme_dk = aynı coin için tekrar mesaj arası, sadece_yukari = true yapılırsa dağıtım ve düşüş mesajları gelmez, en_fazla_saatte = saatte en çok mesaj.",
+  "aciklama": "Bulut alarmı ayarları. 'otomatik_ilk' = 24 saatlik hacme göre en büyük kaç USDT coini izlensin. 'ekstra' listesine istediğin coinleri yaz (örn. \"PEPEUSDT\"). Zaman dilimleri: 60 = 1 saat, 240 = 4 saat, D = günlük. 'balina': yüklü alım/satım ve büyük alış emri takibi; min_usd = en küçük işlem büyüklüğü (dolar), oran = coinin 24 saatlik hacminin bu oranı eşik sayılır (büyük olan geçerli). 'hacim': bulutta hacim artışı takibi (1 saat, 4 saat, günlük). Yalnızca hareketi başlayabilecek (toplanıyor, satış emiliyor, düşüşte toplama) ya da yeni başlamış coinler bildirilir; dağıtım, düşüş ve geç kalınmış yükselişler bildirilmez. esik_* = normalin kaç katında, min_usd_* = en küçük dolar hacmi, gec_* = fiyat bu yüzdeden fazla çıkmışsa 'yeni başladı' sayılmaz, bekleme_dk_* = aynı coin için tekrar mesaj arası, en_fazla_saatte = saatte en çok hacim mesajı.",
   "otomatik_ilk": 80,
   "ekstra": [],
   "haric": [],
   "zaman_dilimleri": [
+    "60",
     "240",
     "D"
   ],
@@ -32,14 +33,18 @@
   "hacim": {
     "acik": true,
     "coin_sayisi": 150,
-    "esik_15": 8,
     "esik_60": 5,
     "esik_240": 3,
-    "min_usd_15": 150000,
+    "esik_gunluk": 2.5,
     "min_usd_60": 300000,
     "min_usd_240": 1000000,
-    "bekleme_dk": 90,
-    "sadece_yukari": false,
-    "en_fazla_saatte": 12
+    "min_usd_gunluk": 5000000,
+    "bekleme_dk_60": 90,
+    "bekleme_dk_240": 240,
+    "bekleme_dk_gunluk": 720,
+    "en_fazla_saatte": 12,
+    "gec_60": 6,
+    "gec_240": 12,
+    "gec_gunluk": 20
   }
 }
