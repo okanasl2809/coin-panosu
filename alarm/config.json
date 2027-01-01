@@ -1,5 +1,5 @@
 {
-  "aciklama": "Bulut alarmı ayarları. 'otomatik_ilk' = 24 saatlik hacme göre en büyük kaç USDT coini izlensin. 'ekstra' listesine istediğin coinleri yaz (örn. \"PEPEUSDT\"). Zaman dilimleri: 60 = 1 saat, 240 = 4 saat, D = günlük. 'balina': yüklü alım/satım ve büyük alış emri takibi; min_usd = en küçük işlem büyüklüğü (dolar), oran = coinin 24 saatlik hacminin bu oranı eşik sayılır (büyük olan geçerli). 'hacim': bulutta hacim artışı takibi (1 saat, 4 saat, günlük). Yalnızca hareketi başlayabilecek (toplanıyor, satış emiliyor, düşüşte toplama) ya da yeni başlamış coinler bildirilir; dağıtım, düşüş ve geç kalınmış yükselişler bildirilmez. esik_* = normalin kaç katında, min_usd_* = en küçük dolar hacmi, gec_* = fiyat bu yüzdeden fazla çıkmışsa 'yeni başladı' sayılmaz, bekleme_dk_* = aynı coin için tekrar mesaj arası, en_fazla_saatte = saatte en çok hacim mesajı. 'skr': TradingView 'SKR 4 Şart v5' göstergesinin SKR TAM ONAY AL (4/4) ve TENKAN GÜÇLÜ AL sinyalleri bulutta hesaplanır; sinyal geçerliyken (1 saat: 4 mum, 4/8 saat: 3 mum, 12 saat ve günlük: 2 mum, haftalık: 1 mum) aynı coinde hacim 'toplanıyor' ya da 'yeni başladı' durumundaysa ve hacim esik_* katını, min_usd_* dolarını geçiyorsa 🎯 KESİN BAK mesajı gelir (her sinyal için bir kez).",
+  "aciklama": "Bulut alarmı ayarları. 'otomatik_ilk' = 24 saatlik hacme göre en büyük kaç USDT coini izlensin. 'ekstra' listesine istediğin coinleri yaz (örn. \"PEPEUSDT\"). Zaman dilimleri: 60 = 1 saat, 240 = 4 saat, D = günlük. 'balina': yüklü alım/satım ve büyük alış emri takibi; min_usd = en küçük işlem büyüklüğü (dolar), oran = coinin 24 saatlik hacminin bu oranı eşik sayılır (büyük olan geçerli). 'hacim': bulutta hacim artışı takibi (15 dk, 1 saat, 4 saat, günlük). Yalnızca hareketi başlayabilecek (toplanıyor, satış emiliyor, düşüşte toplama) ya da yeni başlamış coinler bildirilir; dağıtım, düşüş ve geç kalınmış yükselişler bildirilmez. esik_* = normalin kaç katında, min_usd_* = en küçük dolar hacmi, gec_* = fiyat bu yüzdeden fazla çıkmışsa 'yeni başladı' sayılmaz, bekleme_dk_* = aynı coin için tekrar mesaj arası, en_fazla_saatte = saatte en çok hacim mesajı. 'skr': TradingView 'SKR 4 Şart v5' göstergesinin SKR TAM ONAY AL (4/4) ve TENKAN GÜÇLÜ AL sinyalleri bulutta hesaplanır; sinyal geçerliyken (15 dk ve 1 saat: 4 mum, 4/8 saat: 3 mum, 12 saat ve günlük: 2 mum, haftalık: 1 mum) aynı coinde hacim 'toplanıyor' ya da 'yeni başladı' durumundaysa ve hacim esik_* katını, min_usd_* dolarını geçiyorsa 🎯 KESİN BAK mesajı gelir (her sinyal için bir kez).",
   "otomatik_ilk": 80,
   "ekstra": [],
   "haric": [],
@@ -45,18 +45,24 @@
     "en_fazla_saatte": 12,
     "gec_60": 6,
     "gec_240": 12,
-    "gec_gunluk": 20
+    "gec_gunluk": 20,
+    "esik_15": 6,
+    "min_usd_15": 150000,
+    "bekleme_dk_15": 45,
+    "gec_15": 3
   },
   "skr": {
     "acik": true,
     "coin_sayisi": 150,
     "skr_tf": [
+      "15",
       "60",
       "240",
       "D",
       "W"
     ],
     "tenkan_tf": [
+      "15",
       "60",
       "240",
       "480",
@@ -69,6 +75,8 @@
     "esik_gunluk": 1.8,
     "min_usd_60": 300000,
     "min_usd_240": 1000000,
-    "min_usd_gunluk": 5000000
+    "min_usd_gunluk": 5000000,
+    "esik_15": 4,
+    "min_usd_15": 150000
   }
 }

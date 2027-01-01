@@ -1,14 +1,14 @@
 // Bulutta hacim artışı takibi (panodaki "Hacim Patlaması" ile aynı mantık, spot verisiyle).
 // Her dakika kapanışından ~20 sn sonra izlenen coinlerin 1 dk mumlarını alır; 1 saat, 4 saat ve günlük hacmi
 // normaliyle (saat etkisi düzeltilmiş) karşılaştırır, toplama mı dağıtım mı yorumlar, zaman dilimleri arası geçişi yazar.
-const L = { 60: "1 saat", 240: "4 saat", 1440: "Günlük" };
-const HOT = { 60: 2.5, 240: 1.8, 1440: 1.5 };
-const W = [60, 240, 1440];
+const L = { 15: "15 dk", 60: "1 saat", 240: "4 saat", 1440: "Günlük" };
+const HOT = { 15: 3, 60: 2.5, 240: 1.8, 1440: 1.5 };
+const W = [15, 60, 240, 1440];
 
 export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
-  const C = Object.assign({ coin_sayisi: 150, esik_60: 5, esik_240: 3, esik_gunluk: 2.5, min_usd_60: 300000, min_usd_240: 1000000, min_usd_gunluk: 5000000,
+  const C = Object.assign({ coin_sayisi: 150, esik_15: 6, min_usd_15: 150000, bekleme_dk_15: 45, esik_60: 5, esik_240: 3, esik_gunluk: 2.5, min_usd_60: 300000, min_usd_240: 1000000, min_usd_gunluk: 5000000,
     bekleme_dk_60: 90, bekleme_dk_240: 240, bekleme_dk_gunluk: 720, sadece_yukari: false, en_fazla_saatte: 12 }, cfg || {});
-  const ESIK = { 60: [C.esik_60, C.min_usd_60, C.bekleme_dk_60], 240: [C.esik_240, C.min_usd_240, C.bekleme_dk_240], 1440: [C.esik_gunluk, C.min_usd_gunluk, C.bekleme_dk_gunluk] };
+  const ESIK = { 15: [C.esik_15, C.min_usd_15, C.bekleme_dk_15], 60: [C.esik_60, C.min_usd_60, C.bekleme_dk_60], 240: [C.esik_240, C.min_usd_240, C.bekleme_dk_240], 1440: [C.esik_gunluk, C.min_usd_gunluk, C.bekleme_dk_gunluk] };
   const co = new Map();            // sym -> { k:[1dk], k5:[5dk 24 sa], med5, n5, sig5, avgH, hf, t5, tH }
   let lastMin = 0, sentHour = { h: 0, n: 0 };
   const son = new Map();           // sym -> son hesaplanan durum (SKR eşleştirmesi için)
@@ -55,11 +55,11 @@ export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
       nr: c.n5 ? n / (c.n5 * mins / 5 * hf) : null, sz: c.n5 && n > 0 && c.med5 ? (v / n) / (c.med5 / c.n5) : null,
       cp: hi > lo ? (cl - lo) / (hi - lo) : 0.5, rng: lo > 0 ? (hi / lo - 1) * 100 : 0, typ: (c.sig5 || 0.3) * Math.sqrt(Math.max(1, mins / 5)) };
   }
-  const low = (x, w) => x.v < ({ 60: 150000, 240: 500000, 1440: 2000000 })[w] || (x.n > 0 && x.n < (w <= 60 ? 100 : w <= 240 ? 300 : 1000));
+  const low = (x, w) => x.v < ({ 15: 50000, 60: 150000, 240: 500000, 1440: 2000000 })[w] || (x.n > 0 && x.n < (w <= 15 ? 40 : w <= 60 ? 100 : w <= 240 ? 300 : 1000));
   function yorum(x, w) {
     if (x.r < 2) return null;
     const b = x.b, bp = b != null ? Math.round(b * 100) : null, p = x.p, typ = Math.max(0.3, x.typ || 1);
-    const flat = Math.abs(p) < Math.max(1.5 * typ, w <= 60 ? 1.2 : w <= 240 ? 2.5 : 4);
+    const flat = Math.abs(p) < Math.max(1.5 * typ, w <= 15 ? 0.6 : w <= 60 ? 1.2 : w <= 240 ? 2.5 : 4);
     if (!flat && p > 0) {
       if (b != null && b < 0.48) return { l: "yükseliş satışa çarpıyor", g: "dist", t: "Fiyat çıktı ama hacmin çoğu satış: yukarıda satıcı var." };
       if (x.sz != null && x.sz <= 0.6 && x.nr != null && x.nr >= 3) return { l: "kalabalık giriş", g: "up", t: "Çok sayıda küçük işlemle sert yükseliş (FOMO): hızlı geri dönebilir." };
@@ -81,16 +81,17 @@ export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
   }
   function gecis(R) {
     const g = w => R[w] && R[w].y && R[w].y.g, h = w => R[w] && R[w].hot, r = w => R[w] ? R[w].x.r : 0;
-    const LIK = { 240: "4 saatlik", 1440: "Günlük" }, DE = { 60: "son 1 saatte", 240: "son 4 saatte" }, DIR = { 240: "4 saattir", 1440: "gün boyu" };
-    for (const [lw, sw] of [[240, 60], [1440, 240]]) {
+    const LIK = { 60: "1 saatlik", 240: "4 saatlik", 1440: "Günlük" }, DE = { 15: "son 15 dakikada", 60: "son 1 saatte", 240: "son 4 saatte" }, DIR = { 60: "1 saattir", 240: "4 saattir", 1440: "gün boyu" };
+    for (const [lw, sw] of [[60, 15], [240, 60], [1440, 240]]) {
       const A = g(lw), S = g(sw); if (!A || !S || !h(lw)) continue;
       if (A === "acc" && S === "up") return `${LIK[lw]} toplamadan sonra ${DE[sw]} harekete geçti: kırılım başlıyor olabilir.`;
       if (A === "up" && (S === "dist" || S === "down")) return `${LIK[lw]} yükselişin ardından ${DE[sw]} satış geliyor: kâr satışı olabilir.`;
       if (A === "up" && (S === "acc" || S === "mix") && h(sw)) return `${LIK[lw]} yükseliş ${DE[sw]} duruldu, fiyat dengeleniyor.`;
-      if (A === "acc" && S === "acc" && h(sw)) return `Toplama ${DIR[lw]} sürüyor, ${DE[sw]} de devam ediyor.`;
+      if (A === "acc" && S === "acc" && h(sw)) return `Toplama ${DIR[lw]} sürüyor, ${DE[sw]} ${sw === 15 ? "da" : "de"} devam ediyor.`;
       if (A === "dist" && S === "down") return `${LIK[lw]} dağıtımdan sonra ${DE[sw]} düşüşe geçti.`;
       if (A === "down" && S === "acc" && h(sw)) return `${LIK[lw]} düşüşün ardından ${DE[sw]} alım geliyor: dip arayışı.`;
     }
+    if (h(15) && !h(60)) return "Yeni başladı: yalnız son 15 dakikada. Sürerse 1 saate yayılır; tek seferlik de olabilir.";
     if (h(60) && !h(240)) return "Yeni başladı: son 1 saatte. Sürerse 4 saate yayılır; tek seferlik de olabilir.";
     if (h(60) && h(240) && !h(1440)) return "Birkaç saattir sürüyor, güne yayılıyor: ilgi artıyor.";
     if (h(240) && h(1440)) return "Gün boyu süren yüksek hacim: kalıcı ilgi var.";
@@ -128,7 +129,7 @@ export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
       for (const w of W) { const x = info(c, w); if (!x) continue; const lw = low(x, w); R[w] = { x, y: lw ? null : yorum(x, w), hot: !lw && x.r >= HOT[w] }; }
       son.set(s, { R, gc: gecis(R), t: n });
       // yalnızca hareketi BAŞLAYACAK (toplama) ya da YENİ BAŞLAMIŞ olanlar; geç kalınmışlar, dağıtım ve düşüşler bildirilmez
-      const GEC = { 60: C.gec_60 ?? 6, 240: C.gec_240 ?? 12, 1440: C.gec_gunluk ?? 20 };   // fiyat bundan fazla çıkmışsa "geç"
+      const GEC = { 15: C.gec_15 ?? 3, 60: C.gec_60 ?? 6, 240: C.gec_240 ?? 12, 1440: C.gec_gunluk ?? 20 };   // fiyat bundan fazla çıkmışsa "geç"
       const ok = [];
       for (const w of W) {
         const me = R[w], [e, u, bk] = ESIK[w];

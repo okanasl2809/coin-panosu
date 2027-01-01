@@ -2,7 +2,7 @@
 //  - SKR TAM ONAY AL: 4/4 şart (Ichimoku, 50/200 ortalama, OBV > EMA21, son 5 mumda sıkışma) kapanmış mumda ilk kez
 //  - TENKAN GÜÇLÜ AL: Tenkan, Kijun'u bulutun ÜSTÜNDE yukarı keser (kapanmış mum)
 // Bu sinyaller, hacim takibindeki "hareket başlayabilir / yeni başladı" durumuyla aynı anda olursa özel "KESİN BAK" mesajı gider.
-const TFS = { "60": { iv: "1h", ms: 36e5, ad: "1 saat", gecerli: 4 }, "240": { iv: "4h", ms: 144e5, ad: "4 saat", gecerli: 3 },
+const TFS = { "15": { iv: "15m", ms: 9e5, ad: "15 dk", gecerli: 4 }, "60": { iv: "1h", ms: 36e5, ad: "1 saat", gecerli: 4 }, "240": { iv: "4h", ms: 144e5, ad: "4 saat", gecerli: 3 },
   "480": { iv: "8h", ms: 288e5, ad: "8 saat", gecerli: 3 }, "720": { iv: "12h", ms: 432e5, ad: "12 saat", gecerli: 2 },
   "D": { iv: "1d", ms: 864e5, ad: "günlük", gecerli: 2 }, "W": { iv: "1w", ms: 6048e5, ad: "haftalık", gecerli: 1 } };
 
@@ -40,7 +40,7 @@ export function skrHesap(B, o = {}) {
 }
 
 export function createSkr({ cfg, api, tv, fmt, pct, fmtUsd, notify, state, hacim }) {
-  const C = Object.assign({ skr_tf: ["60", "240", "D", "W"], tenkan_tf: ["60", "240", "480", "720", "D", "W"], esik_60: 3, esik_240: 2, esik_gunluk: 1.8,
+  const C = Object.assign({ skr_tf: ["15", "60", "240", "D", "W"], tenkan_tf: ["15", "60", "240", "480", "720", "D", "W"], esik_15: 4, min_usd_15: 150000, esik_60: 3, esik_240: 2, esik_gunluk: 1.8,
     min_usd_60: 300000, min_usd_240: 1000000, min_usd_gunluk: 5000000, coin_sayisi: 150 }, cfg || {});
   state.skr = state.skr || {};            // sym -> [{tf, tur, t, c, stop, det}]
   state.skrSent = state.skrSent || {};
@@ -86,11 +86,11 @@ export function createSkr({ cfg, api, tv, fmt, pct, fmtUsd, notify, state, hacim
 
   // sinyal + hacim aynı anda mı?
   function check() {
-    const ESIK = { 60: [C.esik_60, C.min_usd_60], 240: [C.esik_240, C.min_usd_240], 1440: [C.esik_gunluk, C.min_usd_gunluk] };
+    const ESIK = { 15: [C.esik_15, C.min_usd_15], 60: [C.esik_60, C.min_usd_60], 240: [C.esik_240, C.min_usd_240], 1440: [C.esik_gunluk, C.min_usd_gunluk] };
     for (const s in state.skr) {
       const d = hacim && hacim.durum(s); if (!d) continue;
-      const uyan = [60, 240, 1440].filter(w => { const q = d.R[w]; if (!q || !q.y) return false; const [e, u] = ESIK[w];
-        return q.x.r >= e && q.x.v >= u && (q.y.g === "acc" || (q.y.g === "up" && q.y.l === "hareket başladı" && q.x.p > 0 && q.x.p <= ({ 60: 6, 240: 12, 1440: 20 })[w])); });
+      const uyan = [15, 60, 240, 1440].filter(w => { const q = d.R[w]; if (!q || !q.y) return false; const [e, u] = ESIK[w];
+        return q.x.r >= e && q.x.v >= u && (q.y.g === "acc" || (q.y.g === "up" && q.y.l === "hareket başladı" && q.x.p > 0 && q.x.p <= ({ 15: 3, 60: 6, 240: 12, 1440: 20 })[w])); });
       if (!uyan.length) continue;
       for (const g of state.skr[s]) {
         const key = `${s}|${g.tf}|${g.tur}|${g.t}`; if (state.skrSent[key]) continue;
@@ -100,8 +100,8 @@ export function createSkr({ cfg, api, tv, fmt, pct, fmtUsd, notify, state, hacim
         const ck = x => (x ? "✓" : "✗");
         const sart = g.tur === "SKR" ? `\nŞartlar: Ichimoku ✓ | Ortalama ✓ | OBV ✓ | Sıkışma ✓` : `\nŞartlar: Ichimoku ${ck(g.det.ich)} | Ortalama ${ck(g.det.ma)} | OBV ${ck(g.det.obv)} | Sıkışma ${ck(g.det.sq)}`;
         const mumOnce = Math.max(0, Math.round((Date.now() - g.t) / T.ms) - 1);
-        const L = { 60: "1 saat", 240: "4 saat", 1440: "Günlük" };
-        const strip = [60, 240, 1440].map(k => d.R[k] ? `${L[k]} ${d.R[k].x.r.toFixed(1).replace(".", ",")}x${d.R[k].y ? " " + d.R[k].y.l : ""}` : `${L[k]} –`).join(" | ");
+        const L = { 15: "15 dk", 60: "1 saat", 240: "4 saat", 1440: "Günlük" };
+        const strip = [15, 60, 240, 1440].map(k => d.R[k] ? `${L[k]} ${d.R[k].x.r.toFixed(1).replace(".", ",")}x${d.R[k].y ? " " + d.R[k].y.l : ""}` : `${L[k]} –`).join(" | ");
         const hv = `${L[w]}: normalin ${q.x.r.toFixed(1).replace(".", ",")} katı (${fmtUsd(q.x.v)}) · ${q.y.l}${q.x.b != null ? " · alım %" + Math.round(q.x.b * 100) : ""} · fiyat ${pct(q.x.p)}`;
         const text = `🎯 KESİN BAK · ${base}/USDT\n${ad} · ${T.ad} grafikte${mumOnce ? ` · ${mumOnce} mum önce` : " · son mum"}${sart}\nSinyal fiyatı ${fmt(g.c)} · stop-loss ${fmt(g.stop)} (2 ATR)\nHacim: ${hv}\n${strip}${d.gc ? "\nGeçiş: " + d.gc : ""}\nNeden özel: TradingView sistemindeki AL sinyali ile hacim girişi (${q.y.g === "acc" ? "toplama" : "yeni başlayan hareket"}) aynı anda.\n${tv(s)}`;
         notify(text, { t: Date.now(), s, tf: g.tf, tur: g.tur, st: g.t, c: g.c, stop: g.stop, w, r: +q.x.r.toFixed(2), l: q.y.l });
