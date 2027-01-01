@@ -11,6 +11,7 @@ export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
   const ESIK = { 60: [C.esik_60, C.min_usd_60, C.bekleme_dk_60], 240: [C.esik_240, C.min_usd_240, C.bekleme_dk_240], 1440: [C.esik_gunluk, C.min_usd_gunluk, C.bekleme_dk_gunluk] };
   const co = new Map();            // sym -> { k:[1dk], k5:[5dk 24 sa], med5, n5, sig5, avgH, hf, t5, tH }
   let lastMin = 0, sentHour = { h: 0, n: 0 };
+  const son = new Map();           // sym -> son hesaplanan durum (SKR eşleştirmesi için)
   state.hacimSeen = state.hacimSeen || {};
 
   const trim = a => { const s = a.slice().sort((x, y) => x - y); const k = s.slice(0, Math.max(1, Math.floor(s.length * 0.95))); return { avg: k.reduce((x, y) => x + y, 0) / k.length, cap: k[k.length - 1] }; };
@@ -125,6 +126,7 @@ export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
       } catch (e) { return; }
       const R = {};
       for (const w of W) { const x = info(c, w); if (!x) continue; const lw = low(x, w); R[w] = { x, y: lw ? null : yorum(x, w), hot: !lw && x.r >= HOT[w] }; }
+      son.set(s, { R, gc: gecis(R), t: n });
       // yalnızca hareketi BAŞLAYACAK (toplama) ya da YENİ BAŞLAMIŞ olanlar; geç kalınmışlar, dağıtım ve düşüşler bildirilmez
       const GEC = { 60: C.gec_60 ?? 6, 240: C.gec_240 ?? 12, 1440: C.gec_gunluk ?? 20 };   // fiyat bundan fazla çıkmışsa "geç"
       const ok = [];
@@ -158,5 +160,5 @@ export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
       notify(text, { t: n, s, w, tur: top.tur, tfs: h.ok.map(o => o.w), r: +me.x.r.toFixed(2), l: me.y.l, p: +me.x.p.toFixed(2), v: Math.round(me.x.v), gc });
     }
   }
-  return { tick, info: () => ({ coins: co.size }) };
+  return { tick, info: () => ({ coins: co.size }), durum: s => { const d = son.get(s); return d && Date.now() - d.t < 5 * 6e4 ? d : null; } };
 }
