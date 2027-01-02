@@ -26,7 +26,7 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct,
   state.grupSent = state.grupSent || {};
   state.tgOffset = state.tgOffset || 0;
   state.kanalSon = state.kanalSon || {};
-  let nextPoll = 0, nextKanal = 0, ack = [];
+  let nextPoll = 0, nextKanal = 0, ack = [], ilk = [];   // ilk: yeni eklenen coinler için hemen "şu anki durum" mesajı
 
   function coinler(text) {
     if (!text) return [];
@@ -44,7 +44,7 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct,
       if (g && now - g.t < C.sure_saat * 36e5) { g.n = (g.n || 1) + 1; if (!g.src.includes(src)) g.src = (g.src + ", " + src).slice(0, 120); continue; }
       state.grup[s] = { t: now, src, not: (text || "").replace(/\s+/g, " ").slice(0, 140), p0: null, n: 1 }; yeni.push(s);
     }
-    if (yeni.length && C.onay_mesaji && fromOkan) ack.push({ yeni, src });   // kanallardan gelenler için onay mesajı yok, sadece hacim bildirimi
+    if (yeni.length && C.onay_mesaji && fromOkan) { ack.push({ yeni, src }); ilk.push(...yeni.map(s => ({ s, t: now }))); }   // kanallardan gelenler için onay mesajı yok, sadece hacim bildirimi
     return yeni;
   }
   async function send(text, chatId) {
@@ -148,11 +148,22 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct,
 
   async function tick() {
     const now = Date.now();
-    if (now >= nextPoll) { nextPoll = now + 15000; await poll(); }
-    if (now >= nextKanal && (C.kanallar || []).length) { nextKanal = now + 5 * 6e4; await kanallar(); }
+    if (now >= nextPoll) { nextPoll = now + 5000; await poll(); }
+    if (now >= nextKanal && (C.kanallar || []).length) { nextKanal = now + 2 * 6e4; await kanallar(); }
     if (ack.length) {
       const all = ack; ack = [];
-      tg(all.map(a => `📥 Takibe alındı: ${a.yeni.map(s => s.replace(/USDT$/, "")).join(", ")} (kaynak: ${a.src}). ${C.sure_saat} saat boyunca hacmine bakacağım; toplama ya da yeni başlayan hareket olursa haber veririm.`).join("\n"));
+      tg(all.map(a => `📥 Takibe alındı: ${a.yeni.map(s => s.replace(/USDT$/, "")).join(", ")} (kaynak: ${a.src}). Hacmine her dakika bakacağım (${C.sure_saat} saat boyunca); toplama ya da yeni başlayan hareket olursa hemen haber veririm. Şu anki durumu birazdan yazıyorum.`).join("\n"));
+    }
+    // yeni eklenen coinin şu anki hacim durumu (eşik beklemeden, bir kez)
+    for (const x of ilk.slice()) {
+      const d = hacim && hacim.durum(x.s);
+      if (!d && now - x.t < 4 * 6e4) continue;
+      ilk.splice(ilk.indexOf(x), 1);
+      const b = x.s.replace(/USDT$/, "");
+      if (!d) { tg(`📊 ${b}: hacim verisi henüz hazır değil (Binance spotta işlem görmüyor olabilir). Takip sürüyor.`); continue; }
+      const strip = [15, 60, 240, 1440].map(k => d.R[k] ? `${L[k]} ${d.R[k].x.r.toFixed(1).replace(".", ",")}x${d.R[k].y ? " " + d.R[k].y.l : " sakin"}` : `${L[k]} –`).join("\n");
+      const q = d.R[15] || d.R[60];
+      tg(`📊 ${b} şu an:\n${strip}${q && q.x.b != null ? `\nSon 15 dk alım payı %${Math.round(q.x.b * 100)}` : ""}${d.gc ? "\nGeçiş: " + d.gc : ""}\nHacim girişi başlarsa ayrıca haber vereceğim.`);
     }
     kontrol();
     for (const k in state.grupSent) if (now - state.grupSent[k].t > 7 * 864e5) delete state.grupSent[k];
