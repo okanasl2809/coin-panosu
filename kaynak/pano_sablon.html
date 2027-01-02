@@ -699,6 +699,15 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
 .vzc.calm,.vzc.na{opacity:.6}
 .vzg{font:13px/1.35 var(--sans);color:var(--text,inherit)} .vzg.up{color:var(--up)} .vzg.down{color:var(--down)} .vzg.warn{color:var(--warn)}
 .p-vol .row .x2{white-space:nowrap}
+
+.ayhead{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:12.5px;align-items:center}
+.ayk{font:12px var(--mono);color:var(--muted)} .ayk b{font-weight:600}
+.ayk.dom{padding:2px 8px;border-radius:999px;border:1px solid var(--line)} .ayk.dom.up{color:var(--up);border-color:var(--up)} .ayk.dom.down{color:var(--down);border-color:var(--down)}
+.ayy{flex-basis:100%;margin:2px 0 0;font-size:13px;color:var(--fg)}
+.ayscroll{max-height:620px;overflow:auto} .ayscroll thead th{position:sticky;top:0;z-index:2} .ayscroll thead th:first-child{z-index:3}
+.mt.ayt2{min-width:1080px} .ayt2 td.ayd{font-family:var(--sans);text-align:left;white-space:normal;min-width:120px} .ayt2 td.ayd small{font-family:var(--mono)}
+.ayt2 td.ayt{text-align:left;white-space:normal;min-width:220px} .ayt2 td.ayt i{font-style:normal;font:11.5px var(--sans);display:inline-block;margin:0 4px 3px 0;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.ayt2 td.ayt i.up{background:var(--up-bg);color:var(--up);border-color:transparent} .ayt2 td.ayt i.down{background:var(--down-bg);color:var(--down);border-color:transparent}
 </style>
 </head>
 <body>
@@ -954,7 +963,15 @@ details.opts>summary .meta{font:12px var(--mono);color:var(--muted);margin-left:
       </div>
     </section>
 
-    <section class="panel p-rs" aria-labelledby="h-rs" id="sec-rs" data-tab="tarama">
+    <section class="panel macro" aria-labelledby="h-ay" id="aysec" data-tab="tarama">
+      <div class="ph"><h2 id="h-ay">BTC ve ETH'ye Karşı Güç</h2><span class="meta" id="ay-st"></span>
+        <div class="seg sm" role="group" aria-label="Filtre" id="ay-filt"><button data-v="all">Hepsi</button><button data-v="ters">BTC düşerken yükselen</button><button data-v="guclu">BTC ve ETH'den güçlü</button><button data-v="alim">BTC'ye karşı alım hacmi</button></div>
+        <p class="help">BTC ve ETH düşse de yükselebilecek coinleri bulmak için. Sütunlar coinin <b>BTC'ye oranının</b> (ör. XRP/BTC) ne kadar değiştiğini gösterir: pozitifse coin BTC'den güçlü. <b>BTC düşerken</b>: son 24 saatte BTC'nin düştüğü 5 dakikalık mumlarda coinin ne yaptığı ("yükseldi" en değerli, "dayanıklı" BTC'nin yarısından az düştü). <b>Oran hacmi</b>: hacim normalin en az 1,5 katıyken coin BTC'ye karşı yükseliyor ve alım ağır basıyorsa "alım", tersiyse "satım". Üstte USDT.D, BTC.D ve ETH.D: USDT.D yükselirse para piyasadan çıkıyor, BTC.D düşerse altcoinler lehine. Coin adına basınca TradingView'de coin/BTC oran grafiği açılır. Yalnızca günlük işlem hacmi yeterli coinler.</p></div>
+      <div class="ayhead" id="ay-head"></div>
+      <div class="mtw ayscroll"><table class="mt ayt2"><thead><tr><th>Coin</th><th>BTC'ye 1 sa</th><th>4 sa</th><th>24 sa</th><th>7 gün</th><th>ETH'ye 24 sa</th><th>BTC düşerken</th><th>Oran hacmi</th><th>Durum</th></tr></thead><tbody id="ay-body"></tbody></table></div>
+    </section>
+
+    <section class="panel p-rs" aria-labelledby="h-rs" id="sec-rs" data-tab="gizli">
       <div class="ph">
         <h2 id="h-rs">BTC'ye Göre Güç</h2>
         <span class="meta" id="btcchg">BTC: –</span>
@@ -1340,6 +1357,7 @@ function setWeek(c, rows){
   if(v.length<24) return;
   const keep=v.slice(0, Math.max(1, Math.floor(v.length*0.95)));
   const avg=keep.reduce((s,x)=>s+x,0)/keep.length; if(avg>0) c.avgH=avg;
+  { const cl=rows.filter(r=>+r[0]<cur); if(cl.length>=150) c.p7=+cl[0][4]; }   // 7 gün önceki kapanış (BTC'ye karşı 7 günlük güç için)
   if(avg>0){ const cap=keep[keep.length-1], sum=Array(24).fill(0), cnt=Array(24).fill(0);
     for(const r of rows){ if(+r[0]>=cur) continue; const h=(new Date(+r[0]).getUTCHours()+3)%24; sum[h]+=Math.min(+r[7],cap); cnt[h]++; }
     c.hf=sum.map((x,h)=> cnt[h]>=4 ? Math.min(2.5,Math.max(0.5, 0.3+0.7*(x/cnt[h])/avg)) : 1); }
@@ -3629,6 +3647,7 @@ function showTab(t, first){
   window.dispatchEvent(new Event("resize"));
   if(obReady && (t==="tarama" || t==="ozet")){ renderObv(); renderObTop(); renderKt(); }
   if(t==="balina" && changed && !first) loadBook(true).catch(()=>{});
+  if(t==="tarama" && typeof renderAyr==="function") setTimeout(renderAyr, 50);
 }
 function goSec(id){
   if(id==="alarms"){ setAlarms(true); return; }
@@ -4305,6 +4324,122 @@ function rdHistRows(){
   return rows.join("");
 }
 
+/* ================= GÖRECELİ GÜÇ: BTC / ETH / DOMİNANSLAR ================= */
+const AYR = Object.assign({filt:"all"}, lsGet("yp-ayr",{}));
+let domS = lsGet("yp-dom", []), domNow = null;
+const STABLE = /^(USDC|FDUSD|TUSD|BUSD|DAI|USDP|USD1|EUR|AEUR|XUSD|USDE|PAXG|XAUT)$/;
+async function domLoad(){
+  try{
+    const j = await (await fetch("https://api.coingecko.com/api/v3/global")).json(), d = j && j.data; if(!d || !d.market_cap_percentage) return;
+    const p = d.market_cap_percentage;
+    domNow = { t:Date.now(), btc:+p.btc, eth:+p.eth, usdt:+p.usdt, tot24:+d.market_cap_change_percentage_24h_usd };
+    domS.push({t:domNow.t, btc:domNow.btc, eth:domNow.eth, usdt:domNow.usdt}); domS = domS.filter(x=>Date.now()-x.t < 3*864e5).slice(-600); lsSet("yp-dom", domS);
+    renderAyr();
+  }catch(e){}
+}
+/* dominansın h saat önceki değeri: kayıttan; 24 saat için kayıt yoksa BTC/ETH değişiminden hesap */
+function domAgo(key, h){
+  const t = Date.now()-h*36e5, s = domS.filter(x=>Math.abs(x.t-t) < Math.max(20*6e4, h*36e5*0.25)).sort((a,b)=>Math.abs(a.t-t)-Math.abs(b.t-t))[0];
+  if(s) return s[key];
+  if(h===24 && domNow && isFinite(domNow.tot24)){
+    const r = k=>{ const c = refC(k); return c && c.open24 ? c.price/c.open24-1 : null; };
+    const T = 1+domNow.tot24/100;
+    if(key==="usdt") return domNow.usdt*T;
+    const x = r(key==="btc"?"BTC":"ETH"); return x==null ? null : domNow[key]*T/(1+x);
+  }
+  return null;
+}
+function refC(base){ return coins.get("s:"+base+"USDT") || coins.get("f:"+base+"USDT"); }
+function chgW(c, w){ if(w===10080) return c.p7 && c.price ? (c.price/c.p7-1)*100 : null; return chg(c, w); }
+const rel = (a, b) => a==null || b==null ? null : ((1+a/100)/(1+b/100)-1)*100;
+/* BTC'nin düştüğü 5 dk mumlarında coin ne yaptı (son 24 saat) */
+function downCap(c, btc){
+  if(!c.k5 || !btc || !btc.k5) return null;
+  const bm = new Map(btc.k5.map(r=>[r[0], r])); let sc=0, sb=0, n=0;
+  for(const r of c.k5){ const b = bm.get(r[0]); if(!b || !(b[1]>0) || !(r[1]>0)) continue;
+    const br = (b[2]/b[1]-1)*100; if(br > -0.15) continue; sb += br; sc += (r[2]/r[1]-1)*100; n++; }
+  return n>=6 && sb<0 ? { dc: sc/sb, n, sc, sb } : null;
+}
+function ayrRows(){
+  const btc = refC("BTC"), eth = refC("ETH"); if(!btc || !btc.price) return { list:[], btc, eth };
+  const W = [60, 240, 1440, 10080], B = {}, E = {};
+  for(const w of W){ B[w] = chgW(btc, w); E[w] = eth ? chgW(eth, w) : null; }
+  const byBase = new Map();
+  for(const c of coins.values()){
+    const [base, q] = split(c.sym); if(q!=="USDT" || base==="BTC" || base==="ETH" || STABLE.test(base) || !c.price) continue;
+    if((c.quote||0) < (c.m==="f" ? 3e6 : 1e6)) continue;
+    const o = byBase.get(base); if(!o || (c.quote||0) > (o.quote||0)) byBase.set(base, c);
+  }
+  const list = [];
+  for(const [base, c] of byBase){
+    const ch = {}, R = {}; for(const w of W){ ch[w] = chgW(c, w); R[w] = rel(ch[w], B[w]); }
+    if(R[1440]==null && R[240]==null) continue;
+    const re24 = rel(ch[1440], E[1440]), re4 = rel(ch[240], E[240]);
+    const dcap = downCap(c, btc);
+    let vol = null;
+    for(const w of [60, 240]){ const x = volInfo(c, w); if(!x || x.r < 1.5 || x.b==null) continue;
+      const rw = R[w]; if(rw==null) continue;
+      if(rw > 0 && x.b >= 0.53){ vol = { t:"alım", c:"up", w, r:x.r, b:x.b }; break; }
+      if(rw < 0 && x.b <= 0.47){ vol = { t:"satım", c:"down", w, r:x.r, b:x.b }; break; } }
+    const tags = [];
+    const ters = (B[1440]!=null && B[1440] < -0.5 && ch[1440] > 0) || (B[240]!=null && B[240] < -0.5 && ch[240] > 0.3);
+    if(ters) tags.push({c:"up", t:"BTC düşerken yükseliyor"});
+    if(R[240] > 0 && R[1440] > 0 && re24 > 0) tags.push({c:"up", t:"BTC ve ETH'den güçlü"});
+    if(R[10080] > 5 && R[1440] > 0) tags.push({c:"up", t:"7 gündür BTC'den güçlü"});
+    if(dcap && dcap.dc < 0) tags.push({c:"up", t:"BTC düşüşlerinde yükseliyor"});
+    else if(dcap && dcap.dc < 0.5) tags.push({c:"", t:"BTC düşüşlerinde dayanıklı"});
+    else if(dcap && dcap.dc > 1.5) tags.push({c:"down", t:"BTC düşünce daha çok düşüyor"});
+    if(vol) tags.push({c:vol.c, t:`BTC'ye karşı ${vol.t} hacmi`});
+    const sc = (R[60]||0) + 2*(R[240]||0) + 2*(R[1440]||0) + 0.5*(R[10080]||0) + (re24||0)
+      + (dcap ? (dcap.dc < 0 ? 15 : dcap.dc < 0.5 ? 8 : dcap.dc > 1.5 ? -8 : 0) : 0) + (vol ? (vol.c==="up" ? 10 : -10) : 0) + (ters ? 10 : 0);
+    list.push({ base, c, ch, R, re24, re4, dcap, vol, tags, sc, ters });
+  }
+  list.sort((a,b)=>b.sc-a.sc);
+  return { list, btc, eth, B, E };
+}
+function ayrCell(v){ return v==null ? '<td class="na">–</td>' : `<td class="${v>0.05?"up":v<-0.05?"down":""}">${v>0?"+":""}${nf1.format(v)}%</td>`; }
+function renderAyr(){
+  const tb = $("ay-body"); if(!tb) return;
+  $("ay-filt").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===AYR.filt));
+  const { list, btc, eth, B, E } = ayrRows();
+  // üst bilgi: BTC, ETH ve dominanslar
+  const p = v => v==null ? "–" : `<b class="${v>0?"txt up":v<0?"txt down":""}">${v>0?"+":""}${nf1.format(v)}%</b>`;
+  let head = btc && B ? `<span class="ayk">BTC 1sa ${p(B[60])} · 4sa ${p(B[240])} · 24sa ${p(B[1440])} · 7g ${p(B[10080])}</span>` + (eth && E ? `<span class="ayk">ETH 4sa ${p(E[240])} · 24sa ${p(E[1440])} · 7g ${p(E[10080])}</span>` : "") : "";
+  if(domNow){
+    const dd = (k, lab, badUp) => { const a = domAgo(k, 24), a4 = domAgo(k, 4), x = a==null ? null : domNow[k]-a, x4 = a4==null ? null : domNow[k]-a4;
+      const cls = x==null || Math.abs(x) < 0.05 ? "" : (x > 0) === badUp ? "down" : "up";
+      return `<span class="ayk dom ${cls}">${lab} <b>%${nf2.format(domNow[k])}</b>${x4!=null?` · 4sa ${x4>0?"+":""}${nf2.format(x4)}`:""}${x!=null?` · 24sa ${x>0?"+":""}${nf2.format(x)}`:""}</span>`; };
+    head += dd("usdt","USDT.D",true) + dd("btc","BTC.D",true) + dd("eth","ETH.D",false);
+    const u = domAgo("usdt",24), b = domAgo("btc",24), e = domAgo("eth",24);
+    if(u!=null && b!=null){
+      const du = domNow.usdt-u, db = domNow.btc-b, de = e!=null ? domNow.eth-e : 0, f = 0.05;
+      let y = du > f && db > f ? "Para piyasadan çıkıyor ve BTC'ye sığınıyor: altcoinler için en zor ortam. Bu tabloda ancak çok güçlü ayrışanlar değerlidir."
+        : du > f ? "Stabil coine kaçış var (USDT.D yükseliyor): genel risk azaltma. BTC'ye karşı güçlü olanlar bile düşebilir."
+        : du < -f && db > f ? "Para giriyor ama BTC'ye gidiyor: BTC önde, altcoinler geride. BTC'yi yenen altlar nadir ama güçlü."
+        : du < -f && db < -f ? "Para giriyor ve altcoinlere dağılıyor: altcoin ortamı. BTC'ye karşı güçlü olanlar öne çıkar."
+        : db < -f ? "BTC hakimiyeti azalıyor: altcoinler lehine." : db > f ? "BTC hakimiyeti artıyor: altcoinler zorlanıyor." : "Dominanslar yatay: belirgin bir para akışı yok.";
+      if(de > f && db < 0) y += " ETH öncülük ediyor.";
+      head += `<p class="ayy">${y}</p>`;
+    }
+  } else head += `<span class="ayk dom">Dominans verisi yükleniyor…</span>`;
+  $("ay-head").innerHTML = head;
+  const L = list.filter(x => AYR.filt==="all" || (AYR.filt==="ters" && (x.ters || (x.dcap && x.dcap.dc < 0)))
+    || (AYR.filt==="guclu" && x.R[240] > 0 && x.R[1440] > 0 && x.re24 > 0) || (AYR.filt==="alim" && x.vol && x.vol.c==="up"));
+  $("ay-st").textContent = list.length ? `${list.length} coin · ${L.length} gösteriliyor` : "veri bekleniyor…";
+  if(!L.length){ tb.innerHTML = `<tr><td colspan="9" class="empty" style="text-align:center">${list.length ? "Bu filtreye uyan coin yok." : "Fiyat ve 5 dk hacim geçmişi yükleniyor…"}</td></tr>`; return; }
+  tb.innerHTML = L.slice(0, 30).map(x => {
+    const ratio = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(`BINANCE:${x.base}USDT/BINANCE:BTCUSDT`)}`;
+    const dc = x.dcap ? (x.dcap.dc < 0 ? `<b class="txt up">yükseldi</b>` : x.dcap.dc < 0.5 ? `<b>dayanıklı</b>` : x.dcap.dc > 1.5 ? `<b class="txt down">daha çok düştü</b>` : `<b>BTC kadar</b>`) + `<small title="Son 24 saatte BTC'nin düştüğü ${x.dcap.n} adet 5 dk'lık mumun toplamı">coin ${x.dcap.sc>0?"+":""}${nf1.format(x.dcap.sc)}% · BTC ${nf1.format(x.dcap.sb)}%</small>` : '<span class="na">–</span>';
+    const vv = x.vol ? `<b class="txt ${x.vol.c}">${x.vol.t}</b><small>${x.vol.w===60?"1 sa":"4 sa"} ${nf1.format(x.vol.r)}x · alım %${Math.round(x.vol.b*100)}</small>` : '<span class="na">–</span>';
+    return `<tr><td class="mn"><a href="${ratio}" target="_blank" rel="noopener" title="${x.base}/BTC oran grafiğini TradingView'de aç">${x.base}</a><small>${fmtP(x.c.price)} · 24sa ${pct(x.ch[1440]??0)}</small></td>
+      ${ayrCell(x.R[60])}${ayrCell(x.R[240])}${ayrCell(x.R[1440])}${ayrCell(x.R[10080])}${ayrCell(x.re24)}
+      <td class="ayd">${dc}</td><td class="ayd">${vv}</td><td class="ayt">${x.tags.map(t=>`<i class="${t.c}">${t.t}</i>`).join("")}</td></tr>`;
+  }).join("");
+}
+$("aysec").addEventListener("click", e => { const b = e.target.closest("#ay-filt button"); if(b){ AYR.filt = b.dataset.v; lsSet("yp-ayr", AYR); renderAyr(); } });
+function ayrInit(){ domLoad(); setInterval(domLoad, 10*6e4); setInterval(()=>{ if(!document.hidden && currentTab==="tarama") renderAyr(); }, 20000); setTimeout(renderAyr, 3000); }
+
+setTimeout(ayrInit, 2000);
 /* ================= SİNYAL KARNESİ ================= */
 const SKH=[1,3,7];
 let sk=lsGet("yp-sk",[]), skSeen=lsGet("yp-skseen",{});
