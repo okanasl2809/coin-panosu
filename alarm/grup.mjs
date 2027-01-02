@@ -44,7 +44,7 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct,
       if (g && now - g.t < C.sure_saat * 36e5) { g.n = (g.n || 1) + 1; if (!g.src.includes(src)) g.src = (g.src + ", " + src).slice(0, 120); continue; }
       state.grup[s] = { t: now, src, not: (text || "").replace(/\s+/g, " ").slice(0, 140), p0: null, n: 1 }; yeni.push(s);
     }
-    if (yeni.length && C.onay_mesaji) ack.push({ yeni, src });
+    if (yeni.length && C.onay_mesaji && fromOkan) ack.push({ yeni, src });   // kanallardan gelenler için onay mesajı yok, sadece hacim bildirimi
     return yeni;
   }
   async function send(text, chatId) {
