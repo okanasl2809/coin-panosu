@@ -7,7 +7,19 @@
 const DUR = new Set("USDT USDC BUSD FDUSD TUSD DAI EUR TRY USD AL SAT TP SL LONG SHORT BUY SELL THE AND FOR NEW PUMP DUMP ATH ROI APR APY NFT DEFI CEO ICO IDO IEO AI OK NOT BIG ALL HOT TOP VIP SPOT FUTURES ENTRY STOP TARGET HEDEF GİRİŞ KAR ZARAR BTCD NOW GO UP DOWN OUT GET WIN YES NO HI GM GN DYOR NFA TA FA PNL ONE".split(" "));
 const L = { 15: "15 dk", 60: "1 saat", 240: "4 saat", 1440: "Günlük" };
 
-export function createGrup({ cfg, tok, chat, fetchImpl, tg, tv, fmt, pct, fmtUsd, state, hacim, getSyms }) {
+export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct, fmtUsd, state, hacim, getSyms }) {
+  // Paylaşılan coin bildirimleri ayrı bir Telegram kanalına/grubuna gider (bot oraya yönetici olarak eklenince kendiliğinden bağlanır).
+  const kuyruk = []; let gonderiyor = false;
+  async function pompa() {
+    if (gonderiyor) return; gonderiyor = true;
+    while (kuyruk.length) { const m = kuyruk.shift();
+      try { const r = await fetchImpl(`https://api.telegram.org/bot${tok}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: state.grupChat, text: m, disable_web_page_preview: true }) });
+        if (r.status === 429) { kuyruk.unshift(m); await new Promise(z => setTimeout(z, 5000)); continue; }
+        if (!r.ok) { console.log("bildirim kanalı hatası", r.status); if (r.status === 403 || r.status === 400) { state.grupChat = null; tgAna(m); } } } catch (e) { tgAna(m); }
+      await new Promise(z => setTimeout(z, 1100)); }
+    gonderiyor = false;
+  }
+  const tg = text => { if (tok && state.grupChat) { kuyruk.push(text); pompa(); } else tgAna(text); };
   const C = Object.assign({ acik: true, sure_saat: 48, kanallar: [], esik_15: 3, esik_60: 2.5, esik_240: 1.8, esik_gunluk: 1.5,
     min_usd_15: 50000, min_usd_60: 100000, min_usd_240: 300000, min_usd_gunluk: 1000000, bekleme_saat: 6, onay_mesaji: true }, cfg || {});
   state.grup = state.grup || {};           // sym -> { t, src, not, p0, n }
@@ -56,10 +68,22 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg, tv, fmt, pct, fmtUsd
 
   async function poll() {
     if (!tok) return;
-    let j; try { const r = await fetchImpl(`https://api.telegram.org/bot${tok}/getUpdates?offset=${state.tgOffset}&timeout=0&allowed_updates=${encodeURIComponent('["message","channel_post","edited_message"]')}`); j = await r.json(); } catch (e) { return; }
+    let j; try { const r = await fetchImpl(`https://api.telegram.org/bot${tok}/getUpdates?offset=${state.tgOffset}&timeout=0&allowed_updates=${encodeURIComponent('["message","channel_post","edited_message","my_chat_member"]')}`); j = await r.json(); } catch (e) { return; }
     if (!j || !j.ok || !Array.isArray(j.result)) { if (j && j.error_code === 409) console.log("Telegram: bot başka bir yerde de dinleniyor (getUpdates çakışması)"); return; }
+    const hedef = String(C.bildirim_adi || "").trim().toLowerCase();
     for (const u of j.result) {
       state.tgOffset = u.update_id + 1;
+      // bildirim kanalı: adı config'teki bildirim_adi ile aynı olan kanal/gruba bot eklenince ya da orada mesaj yazılınca bağlan
+      const cm = u.my_chat_member, cp = u.channel_post || u.message, c0 = (cm && cm.chat) || (cp && cp.chat);
+      if (c0 && hedef && String(c0.title || "").trim().toLowerCase() === hedef && String(c0.id) !== String(state.grupChat || "")) {
+        const st = cm && cm.new_chat_member && cm.new_chat_member.status;
+        if (!cm || st === "administrator" || st === "member") {
+          state.grupChat = c0.id;
+          kuyruk.push(`✅ Bildirim kanalı bağlandı. Takip ettiğin kanallarda paylaşılan coinlerin hacim bildirimleri artık buraya gelecek.\nŞu an takipte ${Object.keys(state.grup).length} coin var.`); pompa();
+          tgAna(`✅ "${c0.title}" bildirim kanalı bağlandı. Paylaşılan coin bildirimleri artık oraya gidecek; diğer alarmlar burada kalacak.`);
+          continue;
+        }
+      }
       const m = u.message || u.channel_post || u.edited_message; if (!m) continue;
       const text = m.text || m.caption || "", ch = m.chat || {}, fromOkan = String(ch.id) === String(chat);
       if (fromOkan && !m.forward_origin && !m.forward_from_chat && !m.forward_from && komut(text)) continue;

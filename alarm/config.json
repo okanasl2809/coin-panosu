@@ -99,6 +99,7 @@
     "min_usd_gunluk": 1000000,
     "bekleme_saat": 6,
     "onay_mesaji": true,
-    "ilk_okuma_saat": 24
+    "ilk_okuma_saat": 24,
+    "bildirim_adi": "Coin Radar"
   }
 }
