@@ -82,7 +82,13 @@
   "grup": {
     "acik": true,
     "sure_saat": 48,
-    "kanallar": [],
+    "kanallar": [
+      "worldofchartsfx",
+      "ZaykCharts",
+      "Dr_Pythons",
+      "Crypto_Cove_Signals",
+      "bitcoinhabebeTG"
+    ],
     "esik_15": 3,
     "esik_60": 2.5,
     "esik_240": 1.8,
@@ -92,6 +98,7 @@
     "min_usd_240": 300000,
     "min_usd_gunluk": 1000000,
     "bekleme_saat": 6,
-    "onay_mesaji": true
+    "onay_mesaji": true,
+    "ilk_okuma_saat": 24
   }
 }

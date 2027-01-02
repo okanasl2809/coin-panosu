@@ -19,8 +19,8 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg, tv, fmt, pct, fmtUsd
   function coinler(text) {
     if (!text) return [];
     const known = new Set(getSyms()), out = new Set();
-    const add = b => { b = b.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!b || b.length < 2 || b.length > 12 || DUR.has(b)) return; const s = b.endsWith("USDT") ? b : b + "USDT"; if (known.has(s)) out.add(s); };
-    for (const m of text.matchAll(/[$#]([A-Za-z0-9]{2,12})\b/g)) add(m[1]);                       // $XYZ, #XYZ
+    const add = (b, acik) => { b = b.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!b || b.length < 2 || b.length > 12 || (!acik && DUR.has(b)) || ["USDT", "USDC", "FDUSD", "BUSD"].includes(b)) return; const s = b.endsWith("USDT") ? b : b + "USDT"; if (known.has(s)) out.add(s); };
+    for (const m of text.matchAll(/[$#]([A-Za-z0-9]{2,12})\b/g)) add(m[1], true);                 // $XYZ, #XYZ (açıkça coin diye yazılmış)
     for (const m of text.matchAll(/\b([A-Z0-9]{2,12})\s*\/?\s*USDT\b/g)) add(m[1]);                 // XYZUSDT, XYZ/USDT
     for (const m of text.matchAll(/(?:^|[\s,;:(\[])([A-Z][A-Z0-9]{1,11})(?=$|[\s,.;:!?)\]])/gm)) add(m[1]);   // tek başına BÜYÜK harfli kelime
     return [...out];
@@ -79,14 +79,17 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg, tv, fmt, pct, fmtUsd
       try {
         const html = await (await fetchImpl(`https://t.me/s/${name}`, { headers: { "user-agent": "Mozilla/5.0" } })).text();
         const son = state.kanalSon[name] || 0; let mx = son;
-        for (const m of html.matchAll(/data-post="[^"\/]+\/(\d+)"[\s\S]*?<div class="tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/g)) {
-          const id = +m[1]; if (id <= son) continue; mx = Math.max(mx, id);
-          if (!son) continue;                       // ilk okumada eski mesajları takibe alma, sadece konumu kaydet
-          const text = m[2].replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, " ").replace(/&amp;/g, "&").replace(/&#036;|&dollar;/g, "$").replace(/&[a-z#0-9]+;/g, " ");
-          const cs = coinler(text); if (cs.length) ekle(cs, "@" + name, text, false);
+        for (const blk of html.split('class="tgme_widget_message_wrap').slice(1)) {
+          const idm = blk.match(/data-post="[^"\/]+\/(\d+)"/); if (!idm) continue;
+          const id = +idm[1]; if (id <= son) continue; mx = Math.max(mx, id);
+          const tm = blk.match(/<time[^>]*datetime="([^"]+)"/), t = tm ? Date.parse(tm[1]) : Date.now();
+          if (!son && Date.now() - t > (C.ilk_okuma_saat || 24) * 36e5) continue;   // ilk okumada yalnız son 24 saat
+          const tx = blk.match(/<div class="tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/); if (!tx) continue;
+          const text = tx[1].replace(/<br\s*\/?>/g, "\n").replace(/<[^>]+>/g, " ").replace(/&#036;|&dollar;/g, "$").replace(/&#35;/g, "#").replace(/&amp;/g, "&").replace(/&[a-z#0-9]+;/g, " ");
+          const cs = coinler(text); if (cs.length) { const yeni = ekle(cs, "@" + name, text, false); if (yeni.length) for (const s of yeni) state.grup[s].t = Math.min(state.grup[s].t, t); }
         }
         state.kanalSon[name] = mx || son;
-      } catch (e) {}
+      } catch (e) { console.log("kanal okunamadı", name, e.message); }
     }
   }
 
