@@ -100,6 +100,14 @@
     "bekleme_saat": 6,
     "onay_mesaji": true,
     "ilk_okuma_saat": 24,
-    "bildirim_adi": "Coin Radar"
+    "bildirim_adi": "Coin Radar",
+    "kaynak_kisaltma": {
+      "globe": "GLOBE OF CRYPTO (PREMIUM)",
+      "cove": "Crypto Cove",
+      "python": "Dr Python",
+      "zayk": "Zayk Charts",
+      "habebe": "Bitcoinhabebe TG",
+      "woc": "World of Charts"
+    }
   }
 }

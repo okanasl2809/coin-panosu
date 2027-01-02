@@ -85,10 +85,13 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct,
         }
       }
       const m = u.message || u.channel_post || u.edited_message; if (!m) continue;
-      const text = m.text || m.caption || "", ch = m.chat || {}, fromOkan = String(ch.id) === String(chat);
+      const text = m.text || m.caption || "", ch = m.chat || {}, radar = state.grupChat && String(ch.id) === String(state.grupChat);
+      const fromOkan = String(ch.id) === String(chat) || radar;      // Coin Radar kanalına yazdıkların da senin mesajın sayılır
       if (fromOkan && !m.forward_origin && !m.forward_from_chat && !m.forward_from && komut(text)) continue;
       const o = m.forward_origin || {};
-      const src = fromOkan
+      // Coin Radar'a yazarken kaynağı belirtebilirsin: "globe $XYZ" ya da "XYZ cove" gibi
+      const kisa = Object.entries(C.kaynak_kisaltma || {}).find(([k]) => new RegExp("(^|\\s)" + k + "(\\s|$|:)", "i").test(text));
+      const src = kisa ? kisa[1] : radar && !m.forward_origin ? "Coin Radar'a senin yazdığın" : fromOkan
         ? (o.chat && o.chat.title) || (m.forward_from_chat && m.forward_from_chat.title) || (o.sender_user && o.sender_user.first_name) || o.sender_user_name || (m.forward_from && m.forward_from.first_name) || "senin mesajın"
         : ch.title || ch.username || "grup";
       const cs = coinler(text);
