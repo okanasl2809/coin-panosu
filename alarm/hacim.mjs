@@ -51,7 +51,7 @@ export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
       o = first ? first[1] : rec[0][1]; cl = rec[rec.length - 1][2]; baseRaw = c.avgH * mins / 60;
     }
     const hf = w <= 240 ? hourF(c, cur - mins * 6e4, cur) : 1, base = baseRaw * hf;   // günlükte saat etkisi yok
-    return { w, r: v / base, rRaw: v / baseRaw, hf, v, p: o > 0 ? (cl / o - 1) * 100 : 0, b: v > 0 && tb > 0 ? tb / v : null, n,
+    return { w, cl, r: v / base, rRaw: v / baseRaw, hf, v, p: o > 0 ? (cl / o - 1) * 100 : 0, b: v > 0 && tb > 0 ? tb / v : null, n,
       nr: c.n5 ? n / (c.n5 * mins / 5 * hf) : null, sz: c.n5 && n > 0 && c.med5 ? (v / n) / (c.med5 / c.n5) : null,
       cp: hi > lo ? (cl - lo) / (hi - lo) : 0.5, rng: lo > 0 ? (hi / lo - 1) * 100 : 0, typ: (c.sig5 || 0.3) * Math.sqrt(Math.max(1, mins / 5)) };
   }
@@ -108,10 +108,10 @@ export function createHacim({ cfg, api, tv, fmt, pct, fmtUsd, notify, state }) {
     for (const s of needH) { try { await baseH(s, get(s)); } catch (e) {} }
   }
 
-  async function tick(allSyms) {
+  async function tick(allSyms, ek = []) {
     const n = Date.now(), m = Math.floor(n / 6e4) * 6e4;
     if (n - m < 20000 || m === lastMin) return; lastMin = m;
-    const syms = allSyms.slice(0, C.coin_sayisi);
+    const syms = [...new Set([...ek, ...allSyms.slice(0, C.coin_sayisi)])];   // ek: gruplarda paylaşılan coinler (ilk 150'de olmasa da)
     await refreshBases(syms);
     const hits = [];
     let qi = 0; const list = syms.filter(s => co.get(s) && co.get(s).med5);

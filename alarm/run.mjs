@@ -9,6 +9,7 @@ import { execSync } from "child_process";
 import { createWhale, fmtUsd } from "./balina.mjs";
 import { createHacim } from "./hacim.mjs";
 import { createSkr } from "./skr.mjs";
+import { createGrup } from "./grup.mjs";
 const require = createRequire(import.meta.url);
 const DIR = path.dirname(fileURLToPath(import.meta.url));
 const V7 = require(path.join(DIR, "..", "v7.js"));
@@ -165,7 +166,7 @@ function save() {
 }
 function publish() {
   const pub = { v: 1, hafta: weekId(Date.now()), surekli: LOOP, btcUp: state.btcUp, tg: !!(tok && chat), coins: syms.length, tfs: CFG.zaman_dilimleri || [], pump: !!CFG.pump_radari,
-    canli: whale ? whale.stats().msgs > 0 : null, feed: state.feed.slice(0, 100), open: Object.values(state.openByTf).flat().map(({ close, ...o }) => o), balina: (state.whale || []).slice(0, 60), hacim: (state.hacim || []).slice(0, 60), kesin: (state.kesin || []).slice(0, 40) };
+    canli: whale ? whale.stats().msgs > 0 : null, feed: state.feed.slice(0, 100), open: Object.values(state.openByTf).flat().map(({ close, ...o }) => o), balina: (state.whale || []).slice(0, 60), hacim: (state.hacim || []).slice(0, 60), kesin: (state.kesin || []).slice(0, 40), grup: Object.entries(state.grup || {}).map(([s, g]) => ({ s, t: g.t, src: g.src })).slice(0, 100), grupAl: (state.grupAl || []).slice(0, 40) };
   let old = null; try { old = JSON.parse(fs.readFileSync(PUB_F, "utf8")); delete old.upd; } catch (e) {}
   if (JSON.stringify(old) === JSON.stringify(JSON.parse(JSON.stringify(pub)))) return;
   fs.mkdirSync(path.dirname(PUB_F), { recursive: true }); fs.writeFileSync(PUB_F, JSON.stringify({ upd: Date.now(), ...pub }));
@@ -185,7 +186,7 @@ function tickDue() {
   if (CFG.sabah_ozeti) { const tr = new Date(n + 3 * 36e5); if (tr.getUTCHours() >= (CFG.sabah_ozeti_saati_tr ?? 9) && state.brief !== tr.toISOString().slice(0, 10)) return true; }
   return false;
 }
-let whale = null, hacim = null, skr = null;
+let whale = null, hacim = null, skr = null, grup = null;
 async function main() {
   console.log(`Mod: ${LOOP ? "sürekli" : "tek tur"} · Telegram ${tok && chat ? "bağlı" : "anahtar yok"}`);
   if (tok && chat && !state.tgHello) { state.tgHello = true; tg("✅ Bulut alarmı bağlandı. Bilgisayarın kapalıyken de 🎯 KESİN BAK (SKR / Tenkan güçlü AL + hacim girişi aynı anda), hacim artışları (toplama, dağıtım, hareket başladı, zaman dilimleri arası geçiş), v7 sinyalleri (AL, SAT, STOP, kâr kilidi, pump), yüklü alımlar, büyük alım emirleri ve her sabah 09:00 özeti buraya gelecek."); }
@@ -206,6 +207,11 @@ async function main() {
       skr = createSkr({ cfg: S, api, tv, fmt, pct, fmtUsd, state, hacim, notify: (text, rec) => { tg(text); state.kesin = [rec, ...(state.kesin || [])].slice(0, 100); } });
       console.log("SKR + hacim eşleştirmesi açık");
     }
+    const G = CFG.grup || {};
+    if (G.acik !== false) {
+      grup = createGrup({ cfg: G, tok, chat, fetchImpl, tg, tv, fmt, pct, fmtUsd, state, hacim, getSyms: () => Object.keys(vol24) });
+      console.log(`Grup/kanal takibi açık${(G.kanallar || []).length ? " · kanallar: " + G.kanallar.join(", ") : ""}`);
+    }
   }
   try { await tick(); } catch (e) { console.log("tur hatası", e.message); }
   save(); publish();
@@ -213,7 +219,8 @@ async function main() {
   let nextWall = Date.now() + 20000, nextPub = Date.now() + 90000, lastTry = 0;
   while (Date.now() < DEADLINE) {
     if (whale && Date.now() >= nextWall) { await whale.wallScan(); nextWall = Date.now() + (W.duvar_sn || 60) * 1000; }
-    if (hacim) { try { await loadList(); await hacim.tick(volSyms()); } catch (e) { console.log("hacim hatası", e.message); } }
+    if (hacim) { try { await loadList(); await hacim.tick(volSyms(), grup ? grup.aktif() : []); } catch (e) { console.log("hacim hatası", e.message); } }
+    if (grup) { try { await grup.tick(); } catch (e) { console.log("grup hatası", e.message); } }
     if (skr) { try { await skr.tick(volSyms()); } catch (e) { console.log("SKR hatası", e.message); } }
     if (tickDue() && Date.now() - lastTry > 60000) {
       lastTry = Date.now();
