@@ -39,8 +39,8 @@ export function skrHesap(B, o = {}) {
   return { sinyaller: out, son: at(N - 1) };
 }
 
-export function createSkr({ cfg, api, tv, fmt, pct, fmtUsd, notify, state, hacim }) {
-  const C = Object.assign({ skr_tf: ["15", "60", "240", "D", "W"], tenkan_tf: ["15", "60", "240", "480", "720", "D", "W"], esik_15: 4, min_usd_15: 150000, esik_60: 3, esik_240: 2, esik_gunluk: 1.8,
+export function createSkr({ cfg, api, tv, fmt, pct, fmtUsd, notify, izle, state, hacim }) {
+  const C = Object.assign({ kesin_tf: ["60", "240", "480", "720", "D", "W"], btc_dususte_kesin: false, skr_tf: ["15", "60", "240", "D", "W"], tenkan_tf: ["15", "60", "240", "480", "720", "D", "W"], esik_15: 4, min_usd_15: 150000, esik_60: 3, esik_240: 2, esik_gunluk: 1.8,
     min_usd_60: 300000, min_usd_240: 1000000, min_usd_gunluk: 5000000, coin_sayisi: 150 }, cfg || {});
   state.skr = state.skr || {};            // sym -> [{tf, tur, t, c, stop, det}]
   state.skrSent = state.skrSent || {};
@@ -104,7 +104,12 @@ export function createSkr({ cfg, api, tv, fmt, pct, fmtUsd, notify, state, hacim
         const strip = [15, 60, 240, 1440].map(k => d.R[k] ? `${L[k]} ${d.R[k].x.r.toFixed(1).replace(".", ",")}x${d.R[k].y ? " " + d.R[k].y.l : ""}` : `${L[k]} –`).join(" | ");
         const hv = `${L[w]}: normalin ${q.x.r.toFixed(1).replace(".", ",")} katı (${fmtUsd(q.x.v)}) · ${q.y.l}${q.x.b != null ? " · alım %" + Math.round(q.x.b * 100) : ""} · fiyat ${pct(q.x.p)}`;
         const text = `🎯 KESİN BAK · ${base}/USDT\n${ad} · ${T.ad} grafikte${mumOnce ? ` · ${mumOnce} mum önce` : " · son mum"}${sart}\nSinyal fiyatı ${fmt(g.c)} · stop-loss ${fmt(g.stop)} (2 ATR)\nHacim: ${hv}\n${strip}${d.gc ? "\nGeçiş: " + d.gc : ""}\nNeden özel: TradingView sistemindeki AL sinyali ile hacim girişi (${q.y.g === "acc" ? "toplama" : "yeni başlayan hareket"}) aynı anda.\n${tv(s)}`;
-        notify(text, { t: Date.now(), s, tf: g.tf, tur: g.tur, st: g.t, c: g.c, stop: g.stop, w, r: +q.x.r.toFixed(2), l: q.y.l });
+        // A seviyesi: yalnız 1 saat ve üstü sinyaller, BTC düşüş rejiminde değilken. Diğerleri Coin Radar'a izleme notu olur.
+        const btcAsagi = state.btcUp === false;
+        const aSeviye = C.kesin_tf.includes(g.tf) && (!btcAsagi || C.btc_dususte_kesin);
+        const rec = { t: Date.now(), s, tf: g.tf, tur: g.tur, st: g.t, c: g.c, stop: g.stop, w, r: +q.x.r.toFixed(2), l: q.y.l, a: aSeviye };
+        if (aSeviye) notify(text, rec);
+        else if (izle) izle(text.replace("🎯 KESİN BAK", "👀 İZLEME (A seviyesi değil: " + (C.kesin_tf.includes(g.tf) ? "BTC düşüş rejiminde" : T.ad + " grafik kısa vadeli") + ")").replace(/\nNeden özel:[^\n]*/, ""), rec);
       }
     }
   }

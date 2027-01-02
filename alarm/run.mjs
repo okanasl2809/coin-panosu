@@ -204,7 +204,9 @@ async function main() {
     console.log(`Hacim takibi: ilk ${H.coin_sayisi || 150} coin, her dakika`);
     const S = CFG.skr || {};
     if (S.acik !== false) {
-      skr = createSkr({ cfg: S, api, tv, fmt, pct, fmtUsd, state, hacim, notify: (text, rec) => { tg(text); state.kesin = [rec, ...(state.kesin || [])].slice(0, 100); } });
+      skr = createSkr({ cfg: S, api, tv, fmt, pct, fmtUsd, state, hacim,
+        notify: (text, rec) => { (grup ? grup.kesin : tg)(text); state.kesin = [rec, ...(state.kesin || [])].slice(0, 100); },
+        izle: (text, rec) => { (grup ? grup.izle : tg)(text); state.izleme = [rec, ...(state.izleme || [])].slice(0, 100); } });
       console.log("SKR + hacim eşleştirmesi açık");
     }
     const G = CFG.grup || {};

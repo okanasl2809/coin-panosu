@@ -12,14 +12,15 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct,
   const kuyruk = []; let gonderiyor = false;
   async function pompa() {
     if (gonderiyor) return; gonderiyor = true;
-    while (kuyruk.length) { const m = kuyruk.shift();
-      try { const r = await fetchImpl(`https://api.telegram.org/bot${tok}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: state.grupChat, text: m, disable_web_page_preview: true }) });
-        if (r.status === 429) { kuyruk.unshift(m); await new Promise(z => setTimeout(z, 5000)); continue; }
-        if (!r.ok) { console.log("bildirim kanalı hatası", r.status); if (r.status === 403 || r.status === 400) { state.grupChat = null; tgAna(m); } } } catch (e) { tgAna(m); }
+    while (kuyruk.length) { const it = kuyruk.shift(), [cid, m] = Array.isArray(it) ? it : [state.grupChat, it];
+      try { const r = await fetchImpl(`https://api.telegram.org/bot${tok}/sendMessage`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ chat_id: cid, text: m, disable_web_page_preview: true }) });
+        if (r.status === 429) { kuyruk.unshift(it); await new Promise(z => setTimeout(z, 5000)); continue; }
+        if (!r.ok) { console.log("bildirim kanalı hatası", r.status); if (r.status === 403 || r.status === 400) { if (String(cid) === String(state.grupChat)) state.grupChat = null; if (String(cid) === String(state.kesinChat)) state.kesinChat = null; tgAna(m); } } } catch (e) { tgAna(m); }
       await new Promise(z => setTimeout(z, 1100)); }
     gonderiyor = false;
   }
-  const tg = text => { if (tok && state.grupChat) { kuyruk.push(text); pompa(); } else tgAna(text); };
+  const tg = text => { if (tok && state.grupChat) { kuyruk.push([state.grupChat, text]); pompa(); } else tgAna(text); };
+  const kesin = text => { if (tok && state.kesinChat) { kuyruk.push([state.kesinChat, text]); pompa(); } else tgAna(text); };
   const C = Object.assign({ acik: true, sure_saat: 48, kanallar: [], esik_15: 3, esik_60: 2.5, esik_240: 1.8, esik_gunluk: 1.5,
     min_usd_15: 50000, min_usd_60: 100000, min_usd_240: 300000, min_usd_gunluk: 1000000, bekleme_saat: 6, onay_mesaji: true }, cfg || {});
   state.grup = state.grup || {};           // sym -> { t, src, not, p0, n }
@@ -70,11 +71,22 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct,
     if (!tok) return;
     let j; try { const r = await fetchImpl(`https://api.telegram.org/bot${tok}/getUpdates?offset=${state.tgOffset}&timeout=0&allowed_updates=${encodeURIComponent('["message","channel_post","edited_message","my_chat_member"]')}`); j = await r.json(); } catch (e) { return; }
     if (!j || !j.ok || !Array.isArray(j.result)) { if (j && j.error_code === 409) console.log("Telegram: bot başka bir yerde de dinleniyor (getUpdates çakışması)"); return; }
-    const hedef = String(C.bildirim_adi || "").trim().toLowerCase();
+    const hedef = String(C.bildirim_adi || "").trim().toLowerCase(), hedefA = String(C.kesin_adi || "").trim().toLowerCase();
     for (const u of j.result) {
       state.tgOffset = u.update_id + 1;
       // bildirim kanalı: adı config'teki bildirim_adi ile aynı olan kanal/gruba bot eklenince ya da orada mesaj yazılınca bağlan
       const cm = u.my_chat_member, cp = u.channel_post || u.message, c0 = (cm && cm.chat) || (cp && cp.chat);
+      if (c0 && hedefA && String(c0.title || "").trim().toLowerCase() === hedefA) {
+        if (String(c0.id) !== String(state.kesinChat || "")) {
+          const st = cm && cm.new_chat_member && cm.new_chat_member.status;
+          if (!cm || st === "administrator" || st === "member") {
+            state.kesinChat = c0.id;
+            kuyruk.push([c0.id, "✅ A Sinyalleri kanalı bağlandı. Buraya yalnızca 🎯 KESİN BAK mesajları gelecek: SKR TAM ONAY AL ya da TENKAN GÜÇLÜ AL (1 saat ve üstü) + aynı anda hacim girişi, BTC düşüş rejiminde değilken. Bu kanalın bildirim sesini açık tut."]); pompa();
+            tgAna(`✅ "${c0.title}" kanalı bağlandı. KESİN BAK mesajları artık oraya gidecek.`);
+          }
+        }
+        continue;   // bu kanala yazılanlar coin takibine girmez
+      }
       if (c0 && hedef && String(c0.title || "").trim().toLowerCase() === hedef && String(c0.id) !== String(state.grupChat || "")) {
         const st = cm && cm.new_chat_member && cm.new_chat_member.status;
         if (!cm || st === "administrator" || st === "member") {
@@ -169,5 +181,5 @@ export function createGrup({ cfg, tok, chat, fetchImpl, tg: tgAna, tv, fmt, pct,
     for (const k in state.grupSent) if (now - state.grupSent[k].t > 7 * 864e5) delete state.grupSent[k];
   }
   const aktif = () => Object.keys(state.grup).filter(s => Date.now() - state.grup[s].t < C.sure_saat * 36e5);
-  return { tick, aktif };
+  return { tick, aktif, izle: tg, kesin };
 }
